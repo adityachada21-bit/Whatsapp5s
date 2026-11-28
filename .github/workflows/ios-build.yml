@@ -74,30 +74,16 @@ jobs:
 
     - name: Verify Archive Exists
       run: |
-        echo "=== Checking for archive at expected path ==="
-        ls -la build/WhatsApp5s.xcarchive 2>/dev/null || echo "Not at build/WhatsApp5s.xcarchive"
-
-        echo "=== Searching for any .xcarchive in build/ ==="
-        find build -name "*.xcarchive" -type d 2>/dev/null
-
-        # Try multiple possible archive locations
-        for path in \
-          "build/WhatsApp5s.xcarchive" \
-          "build/Build/Intermediates.noindex/ArchiveIntermediates/WhatsApp5s/BuildProductsPath/Release-iphoneos/WhatsApp5s.xcarchive" \
-          "build/Build/Products/Release-iphoneos/WhatsApp5s.xcarchive" \
-          ; do
-          if [ -d "$path" ]; then
-            echo "✅ Archive found at: $path"
-            if [ "$path" != "build/WhatsApp5s.xcarchive" ]; then
-              cp -R "$path" build/WhatsApp5s.xcarchive
-              echo "Copied to expected location"
-            fi
-            break
+        echo "=== Finding archive ==="
+        ARCHIVE_PATH=$(find build -name "*.xcarchive" -type d 2>/dev/null | head -1)
+        if [ -n "$ARCHIVE_PATH" ] && [ -d "$ARCHIVE_PATH" ]; then
+          echo "✅ Archive found at: $ARCHIVE_PATH"
+          if [ "$ARCHIVE_PATH" != "build/WhatsApp5s.xcarchive" ]; then
+            cp -R "$ARCHIVE_PATH" build/WhatsApp5s.xcarchive
+            echo "Copied to expected location"
           fi
-        done
-
-        if [ ! -d "build/WhatsApp5s.xcarchive" ]; then
-          echo "❌ ERROR: Archive was not created at any expected location"
+        else
+          echo "❌ ERROR: No .xcarchive found in build/"
           echo "=== Full build directory structure ==="
           find build -type d 2>/dev/null | sort
           echo "=== xcodebuild.log ==="
@@ -105,7 +91,7 @@ jobs:
           exit 1
         fi
 
-        echo "✅ Archive created successfully at expected location"
+        echo "✅ Archive available at build/WhatsApp5s.xcarchive"
 
     - name: Extract App from Archive
       run: |
