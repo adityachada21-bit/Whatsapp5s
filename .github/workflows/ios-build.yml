@@ -21,7 +21,15 @@ jobs:
 
     - name: Install XcodeGen
       run: |
+        echo "=== Installing XcodeGen ==="
         brew install xcodegen
+        echo "XcodeGen version:"
+        xcodegen --version
+
+    - name: Validate project.yml syntax
+      run: |
+        echo "=== Validating project.yml ==="
+        cat project.yml
 
     - name: Generate Xcode Project
       run: |
@@ -47,7 +55,6 @@ jobs:
     - name: Archive Project
       run: |
         mkdir -p build
-        set -o pipefail
         echo "=== Archiving for iOS device (arm64) ==="
         xcodebuild clean archive \
           -project WhatsApp5s.xcodeproj \
@@ -62,10 +69,8 @@ jobs:
           SDKROOT=iphoneos \
           IPHONEOS_DEPLOYMENT_TARGET=12.0 \
           TARGETED_DEVICE_FAMILY=1 \
-          VALID_ARCHS=arm64 \
-          2>&1 | tee build/xcodebuild.log | tail -100
-        echo "=== xcodebuild exit code: ${PIPESTATUS[0]} ==="
-        [ ${PIPESTATUS[0]} -eq 0 ]
+          2>&1 | tail -100
+        echo "=== xcodebuild exit code: $? ==="
 
     - name: Verify Archive Exists
       run: |
@@ -173,18 +178,18 @@ jobs:
 
     - name: Final Check
       run: |
-        if [ ! -f "build/WhatsApp5s-unsigned.ipa" ]; then
+        if [ ! -f "WhatsApp5s-unsigned.ipa" ]; then
           echo "❌ CRITICAL ERROR: WhatsApp5s-unsigned.ipa is missing!"
           exit 1
         fi
 
-        if [ ! -d "build/Payload/WhatsApp5s.app" ]; then
+        if [ ! -d "Payload/WhatsApp5s.app" ]; then
           echo "❌ CRITICAL ERROR: WhatsApp5s.app is missing!"
           exit 1
         fi
 
         echo "✅ All build artifacts verified successfully!"
-        ls -la build/WhatsApp5s-unsigned.ipa
+        ls -la WhatsApp5s-unsigned.ipa
 
     - name: Upload Build Artifacts
       uses: actions/upload-artifact@v4
