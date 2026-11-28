@@ -4,6 +4,7 @@ xcuserdata/
 *.xcode xcuserdatad*
 !*.xcodeproj/project.pbxproj
 !*.xcworkspace/contents.xcworkspacedata
+!*.xcodeproj/xcshareddata/xcschemes/*.xcscheme
 # DerivedData
 DerivedData/
 # Archive
