@@ -39,11 +39,17 @@ jobs:
 
     - name: Locate Archive Contents
       run: |
-        echo "=== Archive contents ==="
-        find build/WhatsApp5s.xcarchive -type f 2>/dev/null | head -30
+        echo "=== Archive contents (all files) ==="
+        find build/WhatsApp5s.xcarchive -type f 2>/dev/null | head -50
         echo ""
-        echo "=== Products/Applications ==="
-        ls -la build/WhatsApp5s.xcarchive/Products/Applications/ 2>/dev/null || echo "Not found"
+        echo "=== Archive directory structure ==="
+        find build/WhatsApp5s.xcarchive -type d 2>/dev/null | head -50
+        echo ""
+        echo "=== Products directory ==="
+        ls -la build/WhatsApp5s.xcarchive/Products/ 2>/dev/null || echo "Products not found"
+        echo ""
+        echo "=== Checking for .app anywhere in archive ==="
+        find build/WhatsApp5s.xcarchive -name "*.app" -type d 2>/dev/null
 
     - name: Export App from Archive
       run: |
@@ -52,13 +58,20 @@ jobs:
         # The archive should contain the app in Products/Applications
         if [ -d "build/WhatsApp5s.xcarchive/Products/Applications/WhatsApp5s.app" ]; then
           cp -R "build/WhatsApp5s.xcarchive/Products/Applications/WhatsApp5s.app" "build/Payload/"
-          echo "✅ Copied WhatsApp5s.app from archive"
+          echo "✅ Copied WhatsApp5s.app from archive/Products/Applications"
         else
           # Search for any .app in the archive
+          FOUND=0
           for app in $(find build/WhatsApp5s.xcarchive -name "WhatsApp5s.app" -type d 2>/dev/null); do
             echo "Found app at: $app"
             cp -R "$app" "build/Payload/"
+            FOUND=1
           done
+          if [ $FOUND -eq 0 ]; then
+            echo "❌ No WhatsApp5s.app found in archive"
+            echo "=== Full archive listing ==="
+            find build/WhatsApp5s.xcarchive -type f -o -type d 2>/dev/null | head -100
+          fi
         fi
 
         echo "=== Payload contents ==="
