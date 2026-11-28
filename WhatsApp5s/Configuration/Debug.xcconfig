@@ -1,0 +1,26 @@
+# Import common settings
+#include "Example.xcconfig"
+
+# Product Settings
+PRODUCT_BUNDLE_IDENTIFIER = com.karth.WhatsApp5s
+PRODUCT_NAME = WhatsApp5s
+
+# Deployment Target
+IPHONEOS_DEPLOYMENT_TARGET = 12.0
+
+# Code Signing (disable for initial unsigned build)
+CODE_SIGNING_ALLOWED = NO
+CODE_SIGNING_REQUIRED = NO
+CODE_SIGN_STYLE = None
+
+# Build active architecture only (debug)
+ONLY_ACTIVE_ARCH = YES
+
+# Swift Compiler Settings
+SWIFT_VERSION = 5.5
+
+# Other Swift Flags
+OTHER_SWIFT_FLAGS = $(inherited)
+
+# Preprocessor Definitions
+GCC_PREPROCESSOR_DEFINITIONS = DEBUG=1 $(inherited)

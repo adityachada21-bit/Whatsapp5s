@@ -41,5 +41,7 @@
 	<string>Automatic</string>
 	<key>UIViewNoAutoMasking</key>
 	<false/>
+	<key>MinimumOSVersion</key>
+	<string>12.0</string>
 </dict>
 </plist>
