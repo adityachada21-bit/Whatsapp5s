@@ -19,67 +19,154 @@ jobs:
       with:
         xcode-version: latest-stable
 
-    - name: List Project Files
+    - name: Build Project for Device
       run: |
-        echo "=== Project structure ==="
-        find . -name "*.xcodeproj" -o -name "*.xcscheme" -o -name "*.xcworkspace" | head -20
-        echo "=== Project.pbxproj ==="
-        ls -la WhatsApp5s.xcodeproj/
-
-    - name: Build Project
-      run: |
+        echo "=== Building for iOS device (arm64) ==="
         xcodebuild clean build \
           -project WhatsApp5s.xcodeproj/project.pbxproj \
           -scheme WhatsApp5s \
-          -configuration Debug \
-          -destination 'platform=iOS Simulator,name=iPhone 8' \
+          -configuration Release \
+          -destination 'generic/platform=iOS' \
           -derivedDataPath build \
+          -archivePath build/WhatsApp5s.xcarchive \
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGNING_REQUIRED=NO \
           CODE_SIGN_STYLE=None \
-          SDKROOT=iphonesimulator \
-          2>&1 | tail -50
+          IPHONEOS_DEPLOYMENT_TARGET=12.0 \
+          TARGETED_DEVICE_FAMILY=1 \
+          VALID_ARCHS=arm64 \
+          2>&1 | tail -100
 
-    - name: Find and Copy App Bundle
+    - name: Locate Build Products
       run: |
-        mkdir -p build
-        # Find the built app in derived data (the actual build output)
-        find build/Build/Products -name "WhatsApp5s.app" -type d 2>/dev/null | while read app; do
+        echo "=== Searching for build artifacts ==="
+        echo "Contents of build/:"
+        ls -la build/ 2>/dev/null || echo "build/ not found"
+
+        echo ""
+        echo "=== Searching for .app bundles ==="
+        find build -name "*.app" -type d 2>/dev/null || echo "No .app found"
+
+        echo ""
+        echo "=== Searching for xcarchive ==="
+        find build -name "*.xcarchive" -type d 2>/dev/null || echo "No xcarchive found"
+
+        echo ""
+        echo "=== Contents of derived data Products folder ==="
+        ls -la build/Build/Products/ 2>/dev/null || echo "build/Build/Products not found"
+
+        echo ""
+        echo "=== Listing all directories in build ==="
+        find build -type d 2>/dev/null | head -50
+
+    - name: Export App from Archive
+      run: |
+        mkdir -p build/Payload
+
+        # Try to export from xcarchive
+        if [ -d "build/WhatsApp5s.xcarchive/Products/Applications" ]; then
+          echo "Found app in xcarchive/Applications"
+          find build/WhatsApp5s.xcarchive/Products/Applications -name "*.app" -type d
+        fi
+
+        # Standard location for archive export
+        if [ -d "build/WhatsApp5s.xcarchive/Products/Applications/WhatsApp5s.app" ]; then
+          cp -R "build/WhatsApp5s.xcarchive/Products/Applications/WhatsApp5s.app" "build/Payload/"
+          echo "Copied from xcarchive/Applications"
+        fi
+
+        # Alternative: Products/Applications
+        if [ -d "build/Build/Products/Release-iphonesimulator/WhatsApp5s.app" ]; then
+          cp -R "build/Build/Products/Release-iphonesimulator/WhatsApp5s.app" "build/Payload/"
+          echo "Copied from Release-iphonesimulator"
+        fi
+
+        # Try Debug path
+        if [ -d "build/Build/Products/Debug-iphoneos/WhatsApp5s.app" ]; then
+          cp -R "build/Build/Products/Debug-iphoneos/WhatsApp5s.app" "build/Payload/"
+          echo "Copied from Debug-iphoneos"
+        fi
+
+        # Try Release-iphoneos
+        if [ -d "build/Build/Products/Release-iphoneos/WhatsApp5s.app" ]; then
+          cp -R "build/Build/Products/Release-iphoneos/WhatsApp5s.app" "build/Payload/"
+          echo "Copied from Release-iphoneos"
+        fi
+
+        # Search for any .app directory
+        for app in $(find build -name "WhatsApp5s.app" -type d 2>/dev/null); do
           echo "Found app at: $app"
-          cp -R "$app" "build/WhatsApp5s.app" 2>/dev/null || true
+          cp -R "$app" "build/Payload/"
         done
-        # Also check other common locations
-        find build -name "WhatsApp5s.app" -type d 2>/dev/null | while read app; do
-          echo "Found app at: $app"
-          cp -R "$app" "build/WhatsApp5s.app" 2>/dev/null || true
-        done
+
+        echo "=== Payload contents ==="
+        ls -la build/Payload/
 
     - name: Verify App Bundle
       run: |
-        if [ -d "build/WhatsApp5s.app" ]; then
-          echo "✅ WhatsApp5s.app found in build/"
-          ls -la build/WhatsApp5s.app/
+        APP_PATH="build/Payload/WhatsApp5s.app"
 
-          # Verify Info.plist
-          if [ -f "build/WhatsApp5s.app/Info.plist" ]; then
-            echo "--- Info.plist contents ---"
-            cat build/WhatsApp5s.app/Info.plist
-          fi
-
-          # Check executable
-          if [ -f "build/WhatsApp5s.app/WhatsApp5s" ]; then
-            echo "✅ Executable found"
-            file build/WhatsApp5s.app/WhatsApp5s
-          fi
-        else
-          echo "❌ App not found at build/WhatsApp5s.app, checking all build dirs:"
-          find build -type d -name "*.app" 2>/dev/null
-          find build -type d -name "WhatsApp5s*" 2>/dev/null
+        echo "=== Verifying $APP_PATH ==="
+        if [ ! -d "$APP_PATH" ]; then
+          echo "❌ ERROR: WhatsApp5s.app not found at $APP_PATH"
+          echo "=== All files in build/ ==="
+          find build -type f 2>/dev/null | head -50
+          exit 1
         fi
 
-    - name: Upload Build Artifact
+        echo "✅ WhatsApp5s.app found"
+
+        # Check executable
+        if [ ! -f "$APP_PATH/WhatsApp5s" ]; then
+          echo "❌ ERROR: Executable not found in app bundle"
+          exit 1
+        fi
+        echo "✅ Executable found"
+        file "$APP_PATH/WhatsApp5s"
+
+        # Check Info.plist
+        if [ ! -f "$APP_PATH/Info.plist" ]; then
+          echo "❌ ERROR: Info.plist not found"
+          exit 1
+        fi
+        echo "✅ Info.plist found"
+
+        # Extract bundle identifier
+        BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist" 2>/dev/null)
+        if [ "$BUNDLE_ID" != "com.karth.WhatsApp5s" ]; then
+          echo "❌ ERROR: CFBundleIdentifier is '$BUNDLE_ID', expected 'com.karth.WhatsApp5s'"
+          exit 1
+        fi
+        echo "✅ CFBundleIdentifier is com.karth.WhatsApp5s"
+
+        # Check MinimumOSVersion
+        MIN_OS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist" 2>/dev/null)
+        if [ "$MIN_OS" != "12.0" ]; then
+          echo "❌ ERROR: MinimumOSVersion is '$MIN_OS', expected '12.0'"
+          exit 1
+        fi
+        echo "✅ MinimumOSVersion is 12.0"
+
+        # Check architecture
+        ARCH=$(lipo -info "$APP_PATH/WhatsApp5s" 2>/dev/null)
+        if [[ "$ARCH" != *"arm64"* ]]; then
+          echo "❌ ERROR: Binary does not support arm64: $ARCH"
+          exit 1
+        fi
+        echo "✅ Binary supports arm64"
+
+    - name: Package IPA
+      run: |
+        cd build/Payload
+        zip -r ../WhatsApp5s-unsigned.ipa . 2>&1 | tail -5
+        echo "=== IPA created ==="
+        ls -la build/WhatsApp5s-unsigned.ipa
+
+    - name: Upload Build Artifacts
       uses: actions/upload-artifact@v4
       with:
         name: WhatsApp5s-Build
-        path: build/
+        path: |
+          build/Payload/WhatsApp5s.app
+          build/WhatsApp5s-unsigned.ipa
         retention-days: 7
