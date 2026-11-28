@@ -1,9 +1,9 @@
 # Xcode
-*.xcodeproj/
-*.xcworkspace/
 xcuserdata/
 *.xcuserdatad/
 *.xcode xcuserdatad*
+!*.xcodeproj/project.pbxproj
+!*.xcworkspace/contents.xcworkspacedata
 # DerivedData
 DerivedData/
 # Archive

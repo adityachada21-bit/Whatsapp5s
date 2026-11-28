@@ -1,0 +1,346 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+		/* Begin PBXBuildFile section */
+		BC15070DFF1340EEA45C490A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90460064D494710BC780549; };
+		8B92D7A82134490BB206D66A /* Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA17A4E4A5F45289F850BA7; };
+		F185252CB4914E449561948C /* APIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228CB6D7CA284AFFB8517AFE; };
+		B34F3156A8204721AB9EEAF7 /* KeychainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AC33B7095EC4389ACB963B4; };
+		5500F1568DA84581BF0D5B83 /* WhatsAppService.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9FC5DD5114D414A8C580910; };
+		19A5E43B15224D9A8208F6DE /* AuthenticationService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D957828C72A4769A5DDF1A2; };
+		44049BD370974B58A9C0703A /* ChatListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB82D0A990CD4F6986A92876; };
+		43C7EA0223D54C229E1444EA /* ChatTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794FF454D98D4FEFB0EFA48C; };
+		A4978C81BE8844A1B93F1D1F /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 362D42C26F06449BB4990D1A; };
+		32C25D16916C4BC498B31F1D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 17A1B575907746EE9DE9067E; };
+		/* End PBXBuildFile section */
+
+		/* Begin PBXFileReference section */
+		B90460064D494710BC780549 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = SOURCE_ROOT; };
+		BCA17A4E4A5F45289F850BA7 /* Chat.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Chat.swift; sourceTree = SOURCE_ROOT; };
+		228CB6D7CA284AFFB8517AFE /* APIResponse.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = APIResponse.swift; sourceTree = SOURCE_ROOT; };
+		7AC33B7095EC4389ACB963B4 /* KeychainService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = SOURCE_ROOT; };
+		F9FC5DD5114D414A8C580910 /* WhatsAppService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsAppService.swift; sourceTree = SOURCE_ROOT; };
+		9D957828C72A4769A5DDF1A2 /* AuthenticationService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AuthenticationService.swift; sourceTree = SOURCE_ROOT; };
+		DB82D0A990CD4F6986A92876 /* ChatListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatListViewController.swift; sourceTree = SOURCE_ROOT; };
+		794FF454D98D4FEFB0EFA48C /* ChatTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatTableViewCell.swift; sourceTree = SOURCE_ROOT; };
+		362D42C26F06449BB4990D1A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = content.plist; path = Info.plist; sourceTree = SOURCE_ROOT; };
+		17A1B575907746EE9DE9067E /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = storyboard; path = LaunchScreen.storyboard; sourceTree = SOURCE_ROOT; };
+		ABC25E1F1FB64AF7B5817147 /* WhatsApp5s.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WhatsApp5s.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		/* End PBXFileReference section */
+
+		/* Begin PBXGroup section */
+		F3A2D81B00644566A72C9CF8 /* WhatsApp5s */ = {
+			isa = PBXGroup;
+			children = (
+				55F9812CDFE04110BD7E080F /* App */,
+				0CAE44FDE85B4C6BB756DE7E /* Models */,
+				FB337705B72B466F9FC1DD0C /* Services */,
+				4FAD5FC483894DE5B2148A22 /* ViewControllers */,
+				893CBB9A7DCC4FBBBE61696C /* Views */,
+				B8D864A4CCD44FD780C567A6 /* Resources */,
+				7661122EAC8D46168B142775 /* Configuration */,
+			);
+			path = WhatsApp5s;
+			sourceTree = SOURCE_ROOT;
+		};
+		8E6CDCEE405A4D24923F5B9A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				ABC25E1F1FB64AF7B5817147 /* WhatsApp5s.app */,
+			);
+			path = Products;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		55F9812CDFE04110BD7E080F /* App */ = {
+			isa = PBXGroup;
+			children = (
+				B90460064D494710BC780549 /* AppDelegate.swift */,
+			);
+			path = App;
+			sourceTree = SOURCE_ROOT;
+		};
+		0CAE44FDE85B4C6BB756DE7E /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				BCA17A4E4A5F45289F850BA7 /* Chat.swift */,
+				228CB6D7CA284AFFB8517AFE /* APIResponse.swift */,
+			);
+			path = Models;
+			sourceTree = SOURCE_ROOT;
+		};
+		FB337705B72B466F9FC1DD0C /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				7AC33B7095EC4389ACB963B4 /* KeychainService.swift */,
+				F9FC5DD5114D414A8C580910 /* WhatsAppService.swift */,
+				9D957828C72A4769A5DDF1A2 /* AuthenticationService.swift */,
+			);
+			path = Services;
+			sourceTree = SOURCE_ROOT;
+		};
+		4FAD5FC483894DE5B2148A22 /* ViewControllers */ = {
+			isa = PBXGroup;
+			children = (
+				DB82D0A990CD4F6986A92876 /* ChatListViewController.swift */,
+			);
+			path = ViewControllers;
+			sourceTree = SOURCE_ROOT;
+		};
+		893CBB9A7DCC4FBBBE61696C /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				794FF454D98D4FEFB0EFA48C /* ChatTableViewCell.swift */,
+			);
+			path = Views;
+			sourceTree = SOURCE_ROOT;
+		};
+		B8D864A4CCD44FD780C567A6 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				362D42C26F06449BB4990D1A /* Info.plist */,
+				17A1B575907746EE9DE9067E /* LaunchScreen.storyboard */,
+			);
+			path = Resources;
+			sourceTree = SOURCE_ROOT;
+		};
+		7661122EAC8D46168B142775 /* Configuration */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Configuration;
+			sourceTree = SOURCE_ROOT;
+		};
+		/* End PBXGroup section */
+
+		/* Begin PBXNativeTarget section */
+		839734F7C9284E0F925162BE /* WhatsApp5s */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2B26C18904FB4686AAD3F8C8 /* Build configuration list for WhatsApp5s */;
+			buildPhases = (
+				50808A40C17C48BB94248552 /* Sources */,
+				3CB23F614C9B4EAD9B1AD9F7 /* Resources */,
+				E589EDDD236E49FAAE633E5E /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WhatsApp5s;
+			productName = WhatsApp5s;
+			productReference = ABC25E1F1FB64AF7B5817147;
+			productType = "com.apple.product-type.application";
+		};
+		/* End PBXNativeTarget section */
+
+		/* Begin PBXProject section */
+		77503598507F4281B9329D53 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 150000;
+				TargetAttributes = {
+					839734F7C9284E0F925162BE = {
+						DevelopmentTeam = "";
+					};
+				};
+			};
+			buildConfigurationList = 2B26C18904FB4686AAD3F8C8 /* Build configuration list for WhatsApp5s */;
+			compatibilityVersion = "13.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F3A2D81B00644566A72C9CF8;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				839734F7C9284E0F925162BE /* WhatsApp5s */,
+			);
+		};
+		/* End PBXProject section */
+
+		/* Begin PBXSourcesBuildPhase section */
+		50808A40C17C48BB94248552 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BC15070DFF1340EEA45C490A /* AppDelegate.swift in Sources */,
+				8B92D7A82134490BB206D66A /* Chat.swift in Sources */,
+				F185252CB4914E449561948C /* APIResponse.swift in Sources */,
+				B34F3156A8204721AB9EEAF7 /* KeychainService.swift in Sources */,
+				5500F1568DA84581BF0D5B83 /* WhatsAppService.swift in Sources */,
+				19A5E43B15224D9A8208F6DE /* AuthenticationService.swift in Sources */,
+				44049BD370974B58A9C0703A /* ChatListViewController.swift in Sources */,
+				43C7EA0223D54C229E1444EA /* ChatTableViewCell.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		/* End PBXSourcesBuildPhase section */
+
+		/* Begin PBXResourcesBuildPhase section */
+		3CB23F614C9B4EAD9B1AD9F7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4978C81BE8844A1B93F1D1F /* Info.plist in Resources */,
+				32C25D16916C4BC498B31F1D /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		/* End PBXResourcesBuildPhase section */
+
+		/* Begin PBXFrameworksBuildPhase section */
+		E589EDDD236E49FAAE633E5E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		/* End PBXFrameworksBuildPhase section */
+
+		/* Begin XCBuildConfiguration section */
+		B1A614FAC7994E73B9EEF48F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = gnu++11;
+				CLANG_CXX_LIBRARY = libc++;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTOMATIC_LEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_STRING_IN_MULTILINE = YES;
+				CLANG_WARN_SHORTHAND_PROPERTY_PADDING = YES;
+				CLANG_WARN_STRING_CONVERSION = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNGUARDED_AVAILABILITY_RECURSIVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES_AGGRESSIVE;
+				CLANG_WARN_UNUSED_FUNCTION = YES;
+				CLANG_WARN_UNUSED_GETTER = YES;
+				CLANG_WARN_UNUSED_PROPERTY = YES;
+				CLANG_WARN_UNUSED_VALUE = YES;
+				CLANG_WARN_UNUSED_VARIABLE = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = None;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_GETTER = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				ONLY_ACTIVE_ARCH = YES;
+				OPTIMIZATION_LEVEL = 0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.karth.WhatsApp5s;
+				PRODUCT_NAME = WhatsApp5s;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_VERSION = 5.5;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		42E7F67861394340A5247143 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = gnu++11;
+				CLANG_CXX_LIBRARY = libc++;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTOMATIC_LEAK = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_STRING_IN_MULTILINE = YES;
+				CLANG_WARN_SHORTHAND_PROPERTY_PADDING = YES;
+				CLANG_WARN_STRING_CONVERSION = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNGUARDED_AVAILABILITY_RECURSIVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES_AGGRESSIVE;
+				CLANG_WARN_UNUSED_FUNCTION = YES;
+				CLANG_WARN_UNUSED_GETTER = YES;
+				CLANG_WARN_UNUSED_PROPERTY = YES;
+				CLANG_WARN_UNUSED_VALUE = YES;
+				CLANG_WARN_UNUSED_VARIABLE = YES;
+				CODE_SIGNING_ALLOWED = NO;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_STYLE = None;
+				COPY_PHASE_STRIP = YES;
+				DEBUG_INFORMATION_FORMAT = dSYM;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_GETTER = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				ONLY_ACTIVE_ARCH = NO;
+				OPTIMIZATION_LEVEL = 1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.karth.WhatsApp5s;
+				PRODUCT_NAME = WhatsApp5s;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = RELEASE;
+				SWIFT_VERSION = 5.5;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		/* End XCBuildConfiguration section */
+
+		/* Begin XCConfigurationList section */
+		2B26C18904FB4686AAD3F8C8 /* Build configuration list for WhatsApp5s */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1A614FAC7994E73B9EEF48F /* Debug */,
+				42E7F67861394340A5247143 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		/* End XCConfigurationList section */
+	};
+	rootObject = 77503598507F4281B9329D53;
+}
