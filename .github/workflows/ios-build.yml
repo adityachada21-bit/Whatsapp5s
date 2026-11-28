@@ -19,9 +19,9 @@ jobs:
       with:
         xcode-version: latest-stable
 
-    - name: Build Project for Device
+    - name: Build Project
       run: |
-        echo "=== Building for iOS device (iphoneos SDK) ==="
+        echo "=== Building for iOS device ==="
         xcodebuild clean build \
           -workspace WhatsApp5s.xcworkspace \
           -scheme WhatsApp5s \
@@ -35,63 +35,38 @@ jobs:
           IPHONEOS_DEPLOYMENT_TARGET=12.0 \
           TARGETED_DEVICE_FAMILY=1 \
           VALID_ARCHS=arm64 \
-          2>&1
+          2>&1 | tail -100
 
-    - name: Debug Build Output
-      run: |
-        echo "=== Full build directory tree ==="
-        find build -print 2>/dev/null | head -200
-        echo ""
-        echo "=== Looking for .app ==="
-        find build -name "*.app" -type d 2>/dev/null
-        echo ""
-        echo "=== Looking for WhatsApp5s binary ==="
-        find build -name "WhatsApp5s" -type f -perm -111 2>/dev/null
-
-    - name: Copy App Bundle
+    - name: Find and Copy App Bundle
       run: |
         mkdir -p build/Payload
-
-        # Find the app binary and its containing .app bundle
-        APP_DIR=$(find build -name "WhatsApp5s" -type f -perm -111 2>/dev/null -exec dirname {} \; | head -1)
-
-        if [ -n "$APP_DIR" ]; then
-          # The binary is in the .app bundle, go up one level
-          BUNDLE_DIR=$(dirname "$APP_DIR")
-          if [[ "$BUNDLE_DIR" == *".app" ]]; then
-            echo "Found app bundle: $BUNDLE_DIR"
-            cp -R "$BUNDLE_DIR" build/Payload/
-          else
-            echo "Binary dir: $APP_DIR"
-            # Search for .app from this location
-            FOUND_APP=""
-            for d in $(find $(dirname "$APP_DIR") -maxdepth 3 -name "*.app" -type d 2>/dev/null); do
-              FOUND_APP="$d"
-              break
-            done
-            if [ -n "$FOUND_APP" ]; then
-              echo "Found app bundle: $FOUND_APP"
-              cp -R "$FOUND_APP" build/Payload/
-            fi
-          fi
+        
+        # Find the app bundle
+        APP_PATH=$(find build -name "WhatsApp5s.app" -type d 2>/dev/null | head -1)
+        
+        if [ -z "$APP_PATH" ]; then
+          echo "❌ ERROR: WhatsApp5s.app not found in build directory"
+          echo "=== Build directory contents ==="
+          find build -type f 2>/dev/null | head -50
+          exit 1
         fi
-
+        
+        echo "✅ Found app at: $APP_PATH"
+        cp -R "$APP_PATH" "build/Payload/WhatsApp5s.app"
         echo "=== Payload contents ==="
-        ls -la build/Payload/ 2>/dev/null || echo "Payload directory empty or missing"
+        ls -la build/Payload/
 
     - name: Verify App Bundle
       run: |
         APP_PATH="build/Payload/WhatsApp5s.app"
-
+        
         if [ ! -d "$APP_PATH" ]; then
           echo "❌ ERROR: WhatsApp5s.app not found"
-          echo "=== Contents of Payload ==="
-          ls -la build/Payload/ 2>/dev/null
           exit 1
         fi
-
+        
         echo "✅ WhatsApp5s.app found"
-
+        
         # Check executable
         if [ ! -f "$APP_PATH/WhatsApp5s" ]; then
           echo "❌ ERROR: Executable not found"
@@ -99,14 +74,14 @@ jobs:
         fi
         echo "✅ Executable found"
         file "$APP_PATH/WhatsApp5s"
-
+        
         # Check Info.plist
         if [ ! -f "$APP_PATH/Info.plist" ]; then
           echo "❌ ERROR: Info.plist not found"
           exit 1
         fi
         echo "✅ Info.plist found"
-
+        
         # Extract bundle identifier
         BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist" 2>/dev/null)
         if [ "$BUNDLE_ID" != "com.karth.WhatsApp5s" ]; then
@@ -114,7 +89,7 @@ jobs:
           exit 1
         fi
         echo "✅ CFBundleIdentifier is com.karth.WhatsApp5s"
-
+        
         # Check MinimumOSVersion
         MIN_OS=$(/usr/libexec/PlistBuddy -c "Print :MinimumOSVersion" "$APP_PATH/Info.plist" 2>/dev/null)
         if [ "$MIN_OS" != "12.0" ]; then
@@ -122,7 +97,7 @@ jobs:
           exit 1
         fi
         echo "✅ MinimumOSVersion is 12.0"
-
+        
         # Check architecture
         ARCH=$(lipo -info "$APP_PATH/WhatsApp5s" 2>/dev/null)
         if [[ "$ARCH" != *"arm64"* ]]; then
@@ -142,15 +117,14 @@ jobs:
       run: |
         if [ ! -d "build/Payload/WhatsApp5s.app" ]; then
           echo "❌ CRITICAL ERROR: WhatsApp5s.app bundle is missing!"
-          ls -la build/
           exit 1
         fi
-
+        
         if [ ! -f "build/WhatsApp5s-unsigned.ipa" ]; then
           echo "❌ CRITICAL ERROR: WhatsApp5s-unsigned.ipa is missing!"
           exit 1
         fi
-
+        
         echo "✅ All artifacts present"
         ls -la build/
 
