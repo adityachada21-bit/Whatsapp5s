@@ -43,10 +43,15 @@ jobs:
     - name: Find and Copy App Bundle
       run: |
         mkdir -p build
-        # Find the built app
+        # Find the built app in derived data (the actual build output)
+        find build/Build/Products -name "WhatsApp5s.app" -type d 2>/dev/null | while read app; do
+          echo "Found app at: $app"
+          cp -R "$app" "build/WhatsApp5s.app" 2>/dev/null || true
+        done
+        # Also check other common locations
         find build -name "WhatsApp5s.app" -type d 2>/dev/null | while read app; do
           echo "Found app at: $app"
-          cp -R "$app" "build/" 2>/dev/null || true
+          cp -R "$app" "build/WhatsApp5s.app" 2>/dev/null || true
         done
 
     - name: Verify App Bundle
@@ -67,8 +72,9 @@ jobs:
             file build/WhatsApp5s.app/WhatsApp5s
           fi
         else
-          echo "❌ App not found, listing build contents:"
-          find build -type f 2>/dev/null | head -30
+          echo "❌ App not found at build/WhatsApp5s.app, checking all build dirs:"
+          find build -type d -name "*.app" 2>/dev/null
+          find build -type d -name "WhatsApp5s*" 2>/dev/null
         fi
 
     - name: Upload Build Artifact
