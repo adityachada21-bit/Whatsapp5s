@@ -37,6 +37,20 @@ jobs:
           VALID_ARCHS=arm64 \
           2>&1 | tail -100
 
+    - name: Debug Build Output Location
+      run: |
+        echo "=== Build directory tree ==="
+        find build -type f -name "*.app" 2>/dev/null
+        echo ""
+        echo "=== All directories ==="
+        find build -type d 2>/dev/null | sort
+        echo ""
+        echo "=== Build/Build/Products ==="
+        ls -la build/Build/Products/ 2>/dev/null || echo "Not found"
+        echo ""
+        echo "=== Build/Products ==="
+        ls -la build/Products/ 2>/dev/null || echo "Not found"
+
     - name: Find and Copy App Bundle
       run: |
         mkdir -p build/Payload
@@ -47,7 +61,7 @@ jobs:
         if [ -z "$APP_PATH" ]; then
           echo "❌ ERROR: WhatsApp5s.app not found in build directory"
           echo "=== Build directory contents ==="
-          find build -type f 2>/dev/null | head -50
+          find build -type f 2>/dev/null | head -100
           exit 1
         fi
         
