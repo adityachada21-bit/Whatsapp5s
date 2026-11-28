@@ -61,7 +61,7 @@ jobs:
           -scheme WhatsApp5s \
           -configuration Release \
           -destination 'generic/platform=iOS' \
-          -archivePath build/WhatsApp5s.xcarchive \
+          -archivePath "$PWD/build/WhatsApp5s.xcarchive" \
           -derivedDataPath build \
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGNING_REQUIRED=NO \
@@ -71,6 +71,8 @@ jobs:
           TARGETED_DEVICE_FAMILY=1 \
           2>&1 | tail -100
         echo "=== xcodebuild exit code: $? ==="
+        echo "=== Checking if archive was created at expected path ==="
+        ls -la "$PWD/build/WhatsApp5s.xcarchive" 2>/dev/null || echo "Not at expected path"
 
     - name: Verify Archive Exists
       run: |
