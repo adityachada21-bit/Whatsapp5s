@@ -23,7 +23,7 @@ jobs:
       run: |
         echo "=== Building for iOS device (iphoneos SDK) ==="
         xcodebuild clean build \
-          -project WhatsApp5s.xcodeproj \
+          -project WhatsApp5s.xcodeproj/project.pbxproj \
           -scheme WhatsApp5s \
           -configuration Release \
           -destination 'generic/platform=iOS' \
