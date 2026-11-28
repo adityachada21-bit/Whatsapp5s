@@ -80,25 +80,32 @@ jobs:
         echo "=== Searching for any .xcarchive in build/ ==="
         find build -name "*.xcarchive" -type d 2>/dev/null
 
-        if [ ! -d "build/WhatsApp5s.xcarchive" ]; then
-          # Try to find it elsewhere
-          ARCHIVE_PATH=$(find build -name "WhatsApp5s.xcarchive" -type d 2>/dev/null | head -1)
-          if [ -n "$ARCHIVE_PATH" ] && [ -d "$ARCHIVE_PATH" ]; then
-            echo "✅ Archive found at: $ARCHIVE_PATH"
-            # Move it to expected location if needed
-            if [ "$ARCHIVE_PATH" != "build/WhatsApp5s.xcarchive" ]; then
-              mv "$ARCHIVE_PATH" build/WhatsApp5s.xcarchive
-              echo "Moved to expected location"
+        # Try multiple possible archive locations
+        for path in \
+          "build/WhatsApp5s.xcarchive" \
+          "build/Build/Intermediates.noindex/ArchiveIntermediates/WhatsApp5s/BuildProductsPath/Release-iphoneos/WhatsApp5s.xcarchive" \
+          "build/Build/Products/Release-iphoneos/WhatsApp5s.xcarchive" \
+          ; do
+          if [ -d "$path" ]; then
+            echo "✅ Archive found at: $path"
+            if [ "$path" != "build/WhatsApp5s.xcarchive" ]; then
+              cp -R "$path" build/WhatsApp5s.xcarchive
+              echo "Copied to expected location"
             fi
-          else
-            echo "❌ ERROR: Archive was not created"
-            echo "=== xcodebuild.log ==="
-            cat build/xcodebuild.log | tail -200
-            exit 1
+            break
           fi
-        else
-          echo "✅ Archive created successfully at expected location"
+        done
+
+        if [ ! -d "build/WhatsApp5s.xcarchive" ]; then
+          echo "❌ ERROR: Archive was not created at any expected location"
+          echo "=== Full build directory structure ==="
+          find build -type d 2>/dev/null | sort
+          echo "=== xcodebuild.log ==="
+          cat build/xcodebuild.log | tail -200
+          exit 1
         fi
+
+        echo "✅ Archive created successfully at expected location"
 
     - name: Extract App from Archive
       run: |
