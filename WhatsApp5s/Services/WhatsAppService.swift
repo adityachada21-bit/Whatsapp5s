@@ -35,7 +35,6 @@ class WhatsAppService {
     private let session: URLSession
 
     private init() {
-        // Default base URL - will be configured via KeychainService or environment
         let defaultURLString = "https://vsquarenas.taild7039f.ts.net"
 
         guard let url = URL(string: defaultURLString) else {
@@ -53,39 +52,41 @@ class WhatsAppService {
         session = URLSession(configuration: .default)
     }
 
-    // MARK: - Public API
+    // MARK: - Public API (Completion Handler based for iOS 12 compatibility)
 
-    func health() async throws -> HealthResponse {
-        let url = try buildURL(path: "/health")
-        let response = try await performRequest(url: url, responseType: HealthResponse.self)
-        return response
+    func health(completion: @escaping (Result<HealthResponse, WhatsAppServiceError>) -> Void) {
+        let url = buildURL(path: "/health")
+        performRequest(url: url, responseType: HealthResponse.self, completion: completion)
     }
 
-    func status() async throws -> StatusResponse {
-        let url = try buildURL(path: "/api/v1/status")
-        let response = try await performRequest(url: url, responseType: StatusResponse.self)
-        return response
+    func status(completion: @escaping (Result<StatusResponse, WhatsAppServiceError>) -> Void) {
+        let url = buildURL(path: "/api/v1/status")
+        performRequest(url: url, responseType: StatusResponse.self, completion: completion)
     }
 
-    func fetchChats() async throws -> [Chat] {
-        let url = try buildURL(path: "/api/v1/chats")
-        let response = try await performRequest(url: url, responseType: ChatsResponse.self)
-        return response.chats
+    func fetchChats(completion: @escaping (Result<[Chat], WhatsAppServiceError>) -> Void) {
+        let url = buildURL(path: "/api/v1/chats")
+        performRequest(url: url, responseType: ChatsResponse.self) { result in
+            switch result {
+            case .success(let response):
+                completion(.success(response.chats))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
     }
 
     // MARK: - Private Helpers
 
-    private func buildURL(path: String) throws -> URL {
+    private func buildURL(path: String) -> URL {
         var components = URLComponents(url: baseURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)
-        guard let url = components?.url else {
-            throw WhatsAppServiceError.invalidURL
-        }
-        return url
+        return components?.url ?? URL(string: "https://example.com")!
     }
 
-    private func performRequest<T: Decodable>(url: URL, responseType: T.Type) async throws -> T {
+    private func performRequest<T: Decodable>(url: URL, responseType: T.Type, completion: @escaping (Result<T, WhatsAppServiceError>) -> Void) {
         guard let token = try? keychainService.retrieveToken() else {
-            throw WhatsAppServiceError.noToken
+            completion(.failure(.noToken))
+            return
         }
 
         var request = URLRequest(url: url)
@@ -93,30 +94,37 @@ class WhatsAppService {
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.timeoutInterval = 30
 
-        do {
-            let (data, response) = try await session.data(for: request)
+        session.dataTask(with: request) { data, response, error in
+            if let error = error {
+                completion(.failure(.networkError(error)))
+                return
+            }
 
             guard let httpResponse = response as? HTTPURLResponse else {
-                throw WhatsAppServiceError.invalidResponse
+                completion(.failure(.invalidResponse))
+                return
             }
 
             guard 200...299 ~= httpResponse.statusCode else {
-                let errorMessage = String(data: data, encoding: .utf8) ?? "Unknown error"
-                throw WhatsAppServiceError.serverError(errorMessage)
+                let errorMessage = data.flatMap { String(data: $0, encoding: .utf8) } ?? "Unknown error"
+                completion(.failure(.serverError(errorMessage)))
+                return
+            }
+
+            guard let data = data else {
+                completion(.failure(.invalidResponse))
+                return
             }
 
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
 
             do {
-                return try decoder.decode(T.self, from: data)
+                let result = try decoder.decode(T.self, from: data)
+                completion(.success(result))
             } catch {
-                throw WhatsAppServiceError.decodingError(error)
+                completion(.failure(.decodingError(error)))
             }
-        } catch let error as WhatsAppServiceError {
-            throw error
-        } catch {
-            throw WhatsAppServiceError.networkError(error)
-        }
+        }.resume()
     }
 }

@@ -37,15 +37,7 @@ class ChatListViewController: UIViewController {
     }
 
     private func setupTableView() {
-        let tableViewHeight = view.frame.height - view.safeAreaInsets.top - view.safeAreaInsets.bottom - (navigationController?.navigationBar.frame.height ?? 0)
-
-        tableView = UITableView(frame: CGRect(
-            x: 0,
-            y: 0,
-            width: view.frame.width,
-            height: tableViewHeight
-        ), style: .plain)
-
+        tableView = UITableView(frame: .zero, style: .plain)
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.dataSource = self
         tableView.delegate = self
@@ -89,36 +81,29 @@ class ChatListViewController: UIViewController {
             showLoadingView()
         }
 
-        Task {
-            do {
-                let fetchedChats = try await WhatsAppService.shared.fetchChats()
+        WhatsAppService.shared.fetchChats { [weak self] result in
+            guard let self = self else { return }
 
-                await MainActor.run {
+            DispatchQueue.main.async {
+                self.isLoading = false
+
+                if refresh {
+                    self.refreshControl.endRefreshing()
+                }
+
+                switch result {
+                case .success(let fetchedChats):
                     self.chats = fetchedChats
-                    self.isLoading = false
                     self.hideAllViews()
                     self.tableView.reloadData()
 
                     if self.chats.isEmpty {
                         self.showEmptyState()
                     }
-                }
-            } catch {
-                await MainActor.run {
-                    self.isLoading = false
+
+                case .failure(let error):
                     self.hideAllViews()
-
-                    if refresh {
-                        self.refreshControl.endRefreshing()
-                    }
-
                     self.showErrorView(with: error.localizedDescription)
-                }
-            }
-
-            if refresh {
-                await MainActor.run {
-                    self.refreshControl.endRefreshing()
                 }
             }
         }
