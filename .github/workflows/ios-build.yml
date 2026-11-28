@@ -54,6 +54,7 @@ jobs:
 
     - name: Archive Project
       run: |
+        set -o pipefail
         mkdir -p build
         echo "=== Archiving for iOS device (arm64) ==="
         xcodebuild clean archive \
@@ -62,38 +63,35 @@ jobs:
           -configuration Release \
           -destination 'generic/platform=iOS' \
           -archivePath "$PWD/build/WhatsApp5s.xcarchive" \
-          -derivedDataPath "$PWD/build" \
+          -derivedDataPath "$PWD/build/DerivedData" \
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGNING_REQUIRED=NO \
           CODE_SIGN_STYLE=None \
           SDKROOT=iphoneos \
           IPHONEOS_DEPLOYMENT_TARGET=12.0 \
           TARGETED_DEVICE_FAMILY=1 \
-          2>&1 | tail -100
-        echo "=== xcodebuild exit code: $? ==="
-        echo "=== Checking if archive was created at expected path ==="
-        ls -la "$PWD/build/WhatsApp5s.xcarchive" 2>/dev/null || echo "Not at expected path"
+          2>&1 | tee "$PWD/build/xcodebuild.log" | tail -100 || {
+          echo "❌ xcodebuild archive FAILED (exit code $?)"
+          echo "=== last 200 lines of build/xcodebuild.log ==="
+          tail -200 "$PWD/build/xcodebuild.log"
+          exit 1
+        }
+        echo "✅ xcodebuild archive succeeded"
+        ls -la "$PWD/build/WhatsApp5s.xcarchive"
 
     - name: Verify Archive Exists
       run: |
-        echo "=== Finding archive ==="
-        ARCHIVE_PATH=$(find build -name "*.xcarchive" -type d 2>/dev/null | head -1)
-        if [ -n "$ARCHIVE_PATH" ] && [ -d "$ARCHIVE_PATH" ]; then
-          echo "✅ Archive found at: $ARCHIVE_PATH"
-          if [ "$ARCHIVE_PATH" != "build/WhatsApp5s.xcarchive" ]; then
-            cp -R "$ARCHIVE_PATH" build/WhatsApp5s.xcarchive
-            echo "Copied to expected location"
-          fi
+        if [ -d "build/WhatsApp5s.xcarchive" ]; then
+          echo "✅ Archive present at build/WhatsApp5s.xcarchive"
+          ls -la build/WhatsApp5s.xcarchive
         else
-          echo "❌ ERROR: No .xcarchive found in build/"
-          echo "=== Full build directory structure ==="
-          find build -type d 2>/dev/null | sort
-          echo "=== xcodebuild.log ==="
-          cat build/xcodebuild.log | tail -200
+          echo "❌ ERROR: No archive at build/WhatsApp5s.xcarchive"
+          echo "=== Searching for any .xcarchive ==="
+          find build -name "*.xcarchive" -type d 2>/dev/null
+          echo "=== last 200 lines of build/xcodebuild.log ==="
+          tail -200 build/xcodebuild.log 2>/dev/null || echo "(log file not found)"
           exit 1
         fi
-
-        echo "✅ Archive available at build/WhatsApp5s.xcarchive"
 
     - name: Extract App from Archive
       run: |
@@ -130,8 +128,8 @@ jobs:
           echo "❌ No WhatsApp5s.app found in archive"
           echo "=== Archive listing ==="
           find build/WhatsApp5s.xcarchive 2>/dev/null | head -100
-          echo "=== xcodebuild.log ==="
-          cat build/xcodebuild.log | tail -200
+          echo "=== last 200 lines of build/xcodebuild.log ==="
+          tail -200 build/xcodebuild.log 2>/dev/null || echo "(log file not found)"
           exit 1
         fi
 
