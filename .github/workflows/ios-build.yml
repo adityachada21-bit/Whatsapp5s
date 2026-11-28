@@ -52,6 +52,12 @@ jobs:
         xcodebuild -list -project WhatsApp5s.xcodeproj
         echo "✅ xcodebuild -list succeeded"
 
+    - name: Validate LaunchScreen with ibtool
+      run: |
+        echo "=== Validating LaunchScreen.storyboard with ibtool ==="
+        ibtool --validate WhatsApp5s/Resources/LaunchScreen.storyboard 2>&1
+        echo "✅ ibtool validation passed"
+
     - name: Archive Project
       run: |
         set -o pipefail
