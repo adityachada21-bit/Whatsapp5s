@@ -19,8 +19,54 @@ jobs:
       with:
         xcode-version: latest-stable
 
+    - name: Validate Project File
+      run: |
+        echo "=== Validating project.pbxproj syntax ==="
+        python3 -c "
+import sys
+try:
+    with open('WhatsApp5s.xcodeproj/project.pbxproj', 'r') as f:
+        content = f.read()
+    # Check for basic OpenStep format validity
+    if not content.startswith('// !$*UTF8*$!'):
+        print('ERROR: Missing UTF8 header')
+        sys.exit(1)
+    if not content.strip().startswith('{') or not content.strip().endswith('}'):
+        print('ERROR: Missing root braces')
+        sys.exit(1)
+    # Check for unbalanced braces
+    open_braces = content.count('{')
+    close_braces = content.count('}')
+    if open_braces != close_braces:
+        print(f'ERROR: Unbalanced braces: {open_braces} open vs {close_braces} close')
+        sys.exit(1)
+    # Check for unbalanced parens
+    open_parens = content.count('(')
+    close_parens = content.count(')')
+    if open_parens != close_parens:
+        print(f'ERROR: Unbalanced parens: {open_parens} open vs {close_parens} close')
+        sys.exit(1)
+    print('✅ Basic syntax checks passed')
+except Exception as e:
+    print(f'Validation error: {e}')
+    sys.exit(1)
+"
+        echo "✅ Project file syntax validation passed"
+
+    - name: Validate Project Structure
+      run: |
+        echo "=== Validating project structure with xcodebuild -list ==="
+        xcodebuild -list -project WhatsApp5s.xcodeproj 2>&1
+        echo "✅ xcodebuild -list succeeded"
+
+    - name: Select Xcode Version
+      uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: latest-stable
+
     - name: Archive Project
       run: |
+        mkdir -p build
         set -o pipefail
         echo "=== Archiving for iOS device ==="
         xcodebuild clean archive \

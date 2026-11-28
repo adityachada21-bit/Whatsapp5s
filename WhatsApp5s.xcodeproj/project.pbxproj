@@ -6,7 +6,7 @@
 	objectVersion = 54;
 	objects = {
 
-		/* Begin PBXBuildFile section */
+/* Begin PBXBuildFile section */
 		BC15070DFF1340EEA45C490A /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = B90460064D494710BC780549; };
 		8B92D7A82134490BB206D66A /* Chat.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA17A4E4A5F45289F850BA7; };
 		F185252CB4914E449561948C /* APIResponse.swift in Sources */ = {isa = PBXBuildFile; fileRef = 228CB6D7CA284AFFB8517AFE; };
@@ -17,23 +17,23 @@
 		43C7EA0223D54C229E1444EA /* ChatTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 794FF454D98D4FEFB0EFA48C; };
 		A4978C81BE8844A1B93F1D1F /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 362D42C26F06449BB4990D1A; };
 		32C25D16916C4BC498B31F1D /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 17A1B575907746EE9DE9067E; };
-		/* End PBXBuildFile section */
+/* End PBXBuildFile section */
 
-		/* Begin PBXFileReference section */
-		B90460064D494710BC780549 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = SOURCE_ROOT; };
-		BCA17A4E4A5F45289F850BA7 /* Chat.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Chat.swift; sourceTree = SOURCE_ROOT; };
-		228CB6D7CA284AFFB8517AFE /* APIResponse.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = APIResponse.swift; sourceTree = SOURCE_ROOT; };
-		7AC33B7095EC4389ACB963B4 /* KeychainService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = KeychainService.swift; sourceTree = SOURCE_ROOT; };
-		F9FC5DD5114D414A8C580910 /* WhatsAppService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsAppService.swift; sourceTree = SOURCE_ROOT; };
-		9D957828C72A4769A5DDF1A2 /* AuthenticationService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AuthenticationService.swift; sourceTree = SOURCE_ROOT; };
-		DB82D0A990CD4F6986A92876 /* ChatListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatListViewController.swift; sourceTree = SOURCE_ROOT; };
-		794FF454D98D4FEFB0EFA48C /* ChatTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ChatTableViewCell.swift; sourceTree = SOURCE_ROOT; };
-		362D42C26F06449BB4990D1A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = content.plist; path = Info.plist; sourceTree = SOURCE_ROOT; };
-		17A1B575907746EE9DE9067E /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = storyboard; path = LaunchScreen.storyboard; sourceTree = SOURCE_ROOT; };
+/* Begin PBXFileReference section */
+		B90460064D494710BC780549 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/App/AppDelegate.swift; sourceTree = SOURCE_ROOT; };
+		BCA17A4E4A5F45289F850BA7 /* Chat.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/Models/Chat.swift; sourceTree = SOURCE_ROOT; };
+		228CB6D7CA284AFFB8517AFE /* APIResponse.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/Models/APIResponse.swift; sourceTree = SOURCE_ROOT; };
+		7AC33B7095EC4389ACB963B4 /* KeychainService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/Services/KeychainService.swift; sourceTree = SOURCE_ROOT; };
+		F9FC5DD5114D414A8C580910 /* WhatsAppService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/Services/WhatsAppService.swift; sourceTree = SOURCE_ROOT; };
+		9D957828C72A4769A5DDF1A2 /* AuthenticationService.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/Services/AuthenticationService.swift; sourceTree = SOURCE_ROOT; };
+		DB82D0A990CD4F6986A92876 /* ChatListViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/ViewControllers/ChatListViewController.swift; sourceTree = SOURCE_ROOT; };
+		794FF454D98D4FEFB0EFA48C /* ChatTableViewCell.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = WhatsApp5s/Views/ChatTableViewCell.swift; sourceTree = SOURCE_ROOT; };
+		362D42C26F06449BB4990D1A /* Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = content.plist; path = WhatsApp5s/Resources/Info.plist; sourceTree = SOURCE_ROOT; };
+		17A1B575907746EE9DE9067E /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = storyboard; path = WhatsApp5s/Resources/LaunchScreen.storyboard; sourceTree = SOURCE_ROOT; };
 		ABC25E1F1FB64AF7B5817147 /* WhatsApp5s.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WhatsApp5s.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		/* End PBXFileReference section */
+/* End PBXFileReference section */
 
-		/* Begin PBXGroup section */
+/* Begin PBXGroup section */
 		F3A2D81B00644566A72C9CF8 /* WhatsApp5s */ = {
 			isa = PBXGroup;
 			children = (
@@ -62,7 +62,7 @@
 				B90460064D494710BC780549 /* AppDelegate.swift */,
 			);
 			path = App;
-			sourceTree = SOURCE_ROOT;
+			sourceTree = "<group>";
 		};
 		0CAE44FDE85B4C6BB756DE7E /* Models */ = {
 			isa = PBXGroup;
@@ -71,7 +71,7 @@
 				228CB6D7CA284AFFB8517AFE /* APIResponse.swift */,
 			);
 			path = Models;
-			sourceTree = SOURCE_ROOT;
+			sourceTree = "<group>";
 		};
 		FB337705B72B466F9FC1DD0C /* Services */ = {
 			isa = PBXGroup;
@@ -81,7 +81,7 @@
 				9D957828C72A4769A5DDF1A2 /* AuthenticationService.swift */,
 			);
 			path = Services;
-			sourceTree = SOURCE_ROOT;
+			sourceTree = "<group>";
 		};
 		4FAD5FC483894DE5B2148A22 /* ViewControllers */ = {
 			isa = PBXGroup;
@@ -89,7 +89,7 @@
 				DB82D0A990CD4F6986A92876 /* ChatListViewController.swift */,
 			);
 			path = ViewControllers;
-			sourceTree = SOURCE_ROOT;
+			sourceTree = "<group>";
 		};
 		893CBB9A7DCC4FBBBE61696C /* Views */ = {
 			isa = PBXGroup;
@@ -97,7 +97,7 @@
 				794FF454D98D4FEFB0EFA48C /* ChatTableViewCell.swift */,
 			);
 			path = Views;
-			sourceTree = SOURCE_ROOT;
+			sourceTree = "<group>";
 		};
 		B8D864A4CCD44FD780C567A6 /* Resources */ = {
 			isa = PBXGroup;
@@ -106,18 +106,18 @@
 				17A1B575907746EE9DE9067E /* LaunchScreen.storyboard */,
 			);
 			path = Resources;
-			sourceTree = SOURCE_ROOT;
+			sourceTree = "<group>";
 		};
 		7661122EAC8D46168B142775 /* Configuration */ = {
 			isa = PBXGroup;
 			children = (
 			);
 			path = Configuration;
-			sourceTree = SOURCE_ROOT;
+			sourceTree = "<group>";
 		};
-		/* End PBXGroup section */
+/* End PBXGroup section */
 
-		/* Begin PBXNativeTarget section */
+/* Begin PBXNativeTarget section */
 		839734F7C9284E0F925162BE /* WhatsApp5s */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 2B26C18904FB4686AAD3F8C8 /* Build configuration list for WhatsApp5s */;
@@ -135,9 +135,9 @@
 			productReference = ABC25E1F1FB64AF7B5817147;
 			productType = "com.apple.product-type.application";
 		};
-		/* End PBXNativeTarget section */
+/* End PBXNativeTarget section */
 
-		/* Begin PBXProject section */
+/* Begin PBXProject section */
 		77503598507F4281B9329D53 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
@@ -163,9 +163,21 @@
 				839734F7C9284E0F925162BE /* WhatsApp5s */,
 			);
 		};
-		/* End PBXProject section */
+/* End PBXProject section */
 
-		/* Begin PBXSourcesBuildPhase section */
+/* Begin PBXResourcesBuildPhase section */
+		3CB23F614C9B4EAD9B1AD9F7 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A4978C81BE8844A1B93F1D1F /* Info.plist in Resources */,
+				32C25D16916C4BC498B31F1D /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
 		50808A40C17C48BB94248552 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -181,21 +193,9 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		/* End PBXSourcesBuildPhase section */
+/* End PBXSourcesBuildPhase section */
 
-		/* Begin PBXResourcesBuildPhase section */
-		3CB23F614C9B4EAD9B1AD9F7 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				A4978C81BE8844A1B93F1D1F /* Info.plist in Resources */,
-				32C25D16916C4BC498B31F1D /* LaunchScreen.storyboard in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		/* End PBXResourcesBuildPhase section */
-
-		/* Begin PBXFrameworksBuildPhase section */
+/* Begin PBXFrameworksBuildPhase section */
 		E589EDDD236E49FAAE633E5E /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -203,9 +203,9 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		/* End PBXFrameworksBuildPhase section */
+/* End PBXFrameworksBuildPhase section */
 
-		/* Begin XCBuildConfiguration section */
+/* Begin XCBuildConfiguration section */
 		B1A614FAC7994E73B9EEF48F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -328,9 +328,9 @@
 			};
 			name = Release;
 		};
-		/* End XCBuildConfiguration section */
+/* End XCBuildConfiguration section */
 
-		/* Begin XCConfigurationList section */
+/* Begin XCConfigurationList section */
 		2B26C18904FB4686AAD3F8C8 /* Build configuration list for WhatsApp5s */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -340,7 +340,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		/* End XCConfigurationList section */
-	};
-	rootObject = 77503598507F4281B9329D53;
-}
+/* End XCConfigurationList section */
+};
+rootObject = 77503598507F4281B9329D53;
