@@ -1,0 +1,113 @@
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+*.xcuserdatad/
+*.xcode xcuserdatad*
+# DerivedData
+DerivedData/
+# Archive
+*.xcarchive/
+# Build
+build/
+# Products
+*.app/
+*.ipa/
+*.ipa.*
+*.app.dSYM/
+*.app.dSYM.zip
+
+# Swift
+*.swiftemp
+*.swift-modulemap
+
+# Objective-C
+*.h/
+*.m/
+!*.h
+!*.m
+
+# CocoaPods (if ever needed)
+# Podfile.lock
+# Pods/
+
+# Carthage
+# Carthage/
+# Carthage/Build/
+
+# Apple
+*.ipa
+*.pkg
+*.mpkg
+
+# Secrets and credentials
+.env
+.localenv
+*.env.local
+.envrc
+config/secrets*
+secrets*
+*.pem
+*.key
+*.cer
+*.crt
+certificate*
+*.p12
+*.pfx
+provisioningProfiles/
+embedded.mobileprovision
+**/*..mobileprovision
+!README.md
+
+# API Tokens
+token*
+!token.md
+api_token*
+access_token*
+auth*
+
+# Local configuration
+WhatsApp5s.xcconfig
+!WhatsApp5s/Configuration/*.xcconfig
+*.xcodeproj/xcconfig
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Version control
+.git/
+
+# IDE and editor files
+.idea/
+.vscode/
+*.sublime-workspace
+*.sublime-project
+*.tmproject
+*.tmproj
+*~
+.project
+.c9*
+
+# Documentation generated
+docs/
+coverage/
+
+# Logs and databases
+*.log
+*.log.*
+*.sqlite
+*.sqlite3
+
+# Temporary files
+tmp/
+temp/
+temporary/
+
+# Test coverage
+*.coverage
