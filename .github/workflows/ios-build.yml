@@ -46,8 +46,11 @@ jobs:
         echo "=== Archive files ==="
         find build/WhatsApp5s.xcarchive -type f 2>/dev/null | head -50
         echo ""
-        echo "=== Products/Applications ==="
-        ls -la build/WhatsApp5s.xcarchive/Products/Applications/ 2>/dev/null || echo "Products/Applications not found"
+        echo "=== Products directory ==="
+        ls -la build/WhatsApp5s.xcarchive/Products/ 2>/dev/null || echo "Products not found"
+        echo ""
+        echo "=== All .app in archive ==="
+        find build/WhatsApp5s.xcarchive -name "*.app" -type d 2>/dev/null
 
     - name: Extract App from Archive
       run: |
