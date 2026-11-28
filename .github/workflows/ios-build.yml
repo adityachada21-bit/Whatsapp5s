@@ -38,38 +38,43 @@ jobs:
         xcodebuild clean build \
           -workspace WhatsApp5s.xcworkspace \
           -scheme WhatsApp5s \
-          -configuration Release \
-          -destination 'platform=iOSimulator,name=iPhone 8' \
+          -configuration Debug \
+          -destination 'platform=iOS Simulator,name=iPhone 8' \
           -skipParallelizableTests \
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGNING_REQUIRED=NO \
-          GCC_PREPROCESSOR_DEFINITIONS=''\''$(inherited)'\''
+          CODE_SIGN_STYLE=None \
+          SDKROOT=iphonesimulator \
+          GCC_PREPROCESSOR_DEFINITIONS='$(inherited)'
 
     - name: Create Build Directory
       run: mkdir -p build
 
     - name: Export Build Products
       run: |
-        BUILD_DIR=build
-        if [ -d "build/Release-iphonesimulator" ]; then
-          cp -R "build/Release-iphonesimulator/WhatsApp5s.app" "build/" || true
+        mkdir -p build
+        if [ -d "build/Products/Debug-iphonesimulator" ]; then
+          cp -R "build/Products/Debug-iphonesimulator/WhatsApp5s.app" "build/" || true
         fi
-
-    - name: Package Application
-      run: |
-        cd build
-        if [ -d "WhatsApp5s.app" ]; then
-          xcrun relativize-path --bundle "WhatsApp5s.app"
-          xcodebuild -exportArchive \
-            -archivePath "WhatsApp5s.xcarchive" \
-            -exportPath "." \
-            -exportOptionsPlist ExportOptions.plist 2>/dev/null || echo "Archiving may not be complete"
+        if [ -d "build/Debug-iphonesimulator" ]; then
+          cp -R "build/Debug-iphonesimulator/WhatsApp5s.app" "build/" || true
         fi
 
     - name: List Build Contents
       run: |
         echo "Build directory contents:"
         ls -la build/ 2>/dev/null || echo "Build directory empty or not found"
+        if [ -d "build/WhatsApp5s.app" ]; then
+          echo "WhatsApp5s.app found"
+          ls -la build/WhatsApp5s.app/
+        fi
+
+    - name: Package Application
+      run: |
+        if [ -d "build/WhatsApp5s.app" ]; then
+          cd build
+          xcrun relativize-path --bundle WhatsApp5s.app
+        fi
 
     - name: Upload Build Artifact
       uses: actions/upload-artifact@v3
