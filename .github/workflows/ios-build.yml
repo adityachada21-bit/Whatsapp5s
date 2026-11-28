@@ -55,8 +55,8 @@ jobs:
     - name: Validate LaunchScreen with ibtool
       run: |
         echo "=== Validating LaunchScreen.storyboard with ibtool ==="
-        ibtool --validate WhatsApp5s/Resources/LaunchScreen.storyboard 2>&1
-        echo "✅ ibtool validation passed"
+        ibtool --compile /dev/null WhatsApp5s/Resources/LaunchScreen.storyboard 2>&1
+        echo "✅ ibtool compilation (validation) passed"
 
     - name: Archive Project
       run: |
