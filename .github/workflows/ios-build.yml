@@ -74,13 +74,31 @@ jobs:
 
     - name: Verify Archive Exists
       run: |
+        echo "=== Checking for archive at expected path ==="
+        ls -la build/WhatsApp5s.xcarchive 2>/dev/null || echo "Not at build/WhatsApp5s.xcarchive"
+
+        echo "=== Searching for any .xcarchive in build/ ==="
+        find build -name "*.xcarchive" -type d 2>/dev/null
+
         if [ ! -d "build/WhatsApp5s.xcarchive" ]; then
-          echo "❌ ERROR: Archive was not created"
-          echo "=== xcodebuild.log ==="
-          cat build/xcodebuild.log
-          exit 1
+          # Try to find it elsewhere
+          ARCHIVE_PATH=$(find build -name "WhatsApp5s.xcarchive" -type d 2>/dev/null | head -1)
+          if [ -n "$ARCHIVE_PATH" ] && [ -d "$ARCHIVE_PATH" ]; then
+            echo "✅ Archive found at: $ARCHIVE_PATH"
+            # Move it to expected location if needed
+            if [ "$ARCHIVE_PATH" != "build/WhatsApp5s.xcarchive" ]; then
+              mv "$ARCHIVE_PATH" build/WhatsApp5s.xcarchive
+              echo "Moved to expected location"
+            fi
+          else
+            echo "❌ ERROR: Archive was not created"
+            echo "=== xcodebuild.log ==="
+            cat build/xcodebuild.log | tail -200
+            exit 1
+          fi
+        else
+          echo "✅ Archive created successfully at expected location"
         fi
-        echo "✅ Archive created successfully"
 
     - name: Extract App from Archive
       run: |
