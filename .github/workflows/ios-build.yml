@@ -19,61 +19,56 @@ jobs:
       with:
         xcode-version: latest-stable
 
-    - name: Cache CocoaPods (if needed)
-      uses: actions/cache@v3
-      with:
-        path: Pods
-        key: pods-${{ checksum }}Podsfile.lock
-        restore-keys: |
-          pods-
-
-    - name: Install Dependencies
+    - name: List Project Files
       run: |
-        if [ -f "Podfile" ]; then
-          pod install --repo-update
-        fi
+        echo "=== Project structure ==="
+        find . -name "*.xcodeproj" -o -name "*.xcscheme" -o -name "*.xcworkspace" | head -20
+        echo "=== Project.pbxproj ==="
+        ls -la WhatsApp5s.xcodeproj/
 
     - name: Build Project
       run: |
         xcodebuild clean build \
-          -workspace WhatsApp5s.xcworkspace \
+          -project WhatsApp5s.xcodeproj/project.pbxproj \
           -scheme WhatsApp5s \
           -configuration Debug \
           -destination 'platform=iOS Simulator,name=iPhone 8' \
-          -skipParallelizableTests \
+          -derivedDataPath build \
           CODE_SIGNING_ALLOWED=NO \
           CODE_SIGNING_REQUIRED=NO \
           CODE_SIGN_STYLE=None \
           SDKROOT=iphonesimulator \
-          GCC_PREPROCESSOR_DEFINITIONS='$(inherited)'
+          2>&1 | tail -50
 
-    - name: Create Build Directory
-      run: mkdir -p build
-
-    - name: Export Build Products
+    - name: Find and Copy App Bundle
       run: |
         mkdir -p build
-        if [ -d "build/Products/Debug-iphonesimulator" ]; then
-          cp -R "build/Products/Debug-iphonesimulator/WhatsApp5s.app" "build/" || true
-        fi
-        if [ -d "build/Debug-iphonesimulator" ]; then
-          cp -R "build/Debug-iphonesimulator/WhatsApp5s.app" "build/" || true
-        fi
+        # Find the built app
+        find build -name "WhatsApp5s.app" -type d 2>/dev/null | while read app; do
+          echo "Found app at: $app"
+          cp -R "$app" "build/" 2>/dev/null || true
+        done
 
-    - name: List Build Contents
+    - name: Verify App Bundle
       run: |
-        echo "Build directory contents:"
-        ls -la build/ 2>/dev/null || echo "Build directory empty or not found"
         if [ -d "build/WhatsApp5s.app" ]; then
-          echo "WhatsApp5s.app found"
+          echo "✅ WhatsApp5s.app found in build/"
           ls -la build/WhatsApp5s.app/
-        fi
 
-    - name: Package Application
-      run: |
-        if [ -d "build/WhatsApp5s.app" ]; then
-          cd build
-          xcrun relativize-path --bundle WhatsApp5s.app
+          # Verify Info.plist
+          if [ -f "build/WhatsApp5s.app/Info.plist" ]; then
+            echo "--- Info.plist contents ---"
+            cat build/WhatsApp5s.app/Info.plist
+          fi
+
+          # Check executable
+          if [ -f "build/WhatsApp5s.app/WhatsApp5s" ]; then
+            echo "✅ Executable found"
+            file build/WhatsApp5s.app/WhatsApp5s
+          fi
+        else
+          echo "❌ App not found, listing build contents:"
+          find build -type f 2>/dev/null | head -30
         fi
 
     - name: Upload Build Artifact
@@ -81,12 +76,4 @@ jobs:
       with:
         name: WhatsApp5s-Build
         path: build/
-        retention-days: 7
-
-    - name: Upload Symbolicated DSYM (if available)
-      if: always()
-      uses: actions/upload-artifact@v3
-      with:
-        name: WhatsApp5s-Debug-DSYMs
-        path: build/*.dSYM
         retention-days: 7

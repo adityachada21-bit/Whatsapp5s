@@ -15,7 +15,30 @@ let package = Package(
     targets: [
         .target(
             name: "WhatsApp5s",
-            dependencies: []
+            dependencies: [],
+            path: "WhatsApp5s",
+            sources: [
+                "App/AppDelegate.swift",
+                "Models/Chat.swift",
+                "Models/APIResponse.swift",
+                "Services/KeychainService.swift",
+                "Services/WhatsAppService.swift",
+                "Services/AuthenticationService.swift",
+                "ViewControllers/ChatListViewController.swift",
+                "Views/ChatTableViewCell.swift"
+            ],
+            resources: [
+                .process("Resources/Info.plist"),
+                .process("Resources/LaunchScreen.storyboard")
+            ],
+            publicHeadersPath: nil,
+            cSettings: [],
+            cxxSettings: [],
+            swiftSettings: [
+                .define("DEBUG", .when(configuration: .debug)),
+                .define("RELEASE", .when(configuration: .release)),
+            ],
+            linkerSettings: []
         )
     ]
 )
