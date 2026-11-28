@@ -1,0 +1,35 @@
+// MARK: - Build Configuration Example
+// Copy this file to xcconfig and fill in your values
+
+// Product Settings
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.WhatsApp5s
+PRODUCT_NAME = WhatsApp5s
+
+// Deployment Target
+IPHONEOS_DEPLOYMENT_TARGET = 12.0
+
+// Code Signing (disable for initial unsigned build)
+CODE_SIGNING_ALLOWED = NO
+CODE_SIGNING_REQUIRED = NO
+CODE_SIGN_STYLE = Automatic
+
+// Swift Compiler Settings
+SWIFT_VERSION = 5.5
+
+// Warning Settings
+WARNING_CFLAGS = -weekly
+GCC_WARN_64_TO_32_BIT_CONVERSION = YES
+GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR
+GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE
+CLANG_WARN_QUOTED_STRING_IN_MULTILINE = YES
+CLANG_WARN_DOC_COMMENTS = YES
+
+// Other Swift Flags
+OTHER_SWIFT_FLAGS = $(inherited)
+
+// Search Paths
+HEADER_SEARCH_PATHS = $(inherited)
+LIBRARY_SEARCH_PATHS = $(inherited)
+
+// Preprocessor Definitions
+GCC_PREPROCESSOR_DEFINITIONS = $(inherited)

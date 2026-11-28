@@ -1,0 +1,87 @@
+name: iOS Build
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Select Xcode Version
+      uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: latest-stable
+
+    - name: Cache CocoaPods (if needed)
+      uses: actions/cache@v3
+      with:
+        path: Pods
+        key: pods-${{ checksum }}Podsfile.lock
+        restore-keys: |
+          pods-
+
+    - name: Install Dependencies
+      run: |
+        if [ -f "Podfile" ]; then
+          pod install --repo-update
+        fi
+
+    - name: Build Project
+      run: |
+        xcodebuild clean build \
+          -workspace WhatsApp5s.xcworkspace \
+          -scheme WhatsApp5s \
+          -configuration Release \
+          -destination 'platform=iOSimulator,name=iPhone 8' \
+          -skipParallelizableTests \
+          CODE_SIGNING_ALLOWED=NO \
+          CODE_SIGNING_REQUIRED=NO \
+          GCC_PREPROCESSOR_DEFINITIONS=''\''$(inherited)'\''
+
+    - name: Create Build Directory
+      run: mkdir -p build
+
+    - name: Export Build Products
+      run: |
+        BUILD_DIR=build
+        if [ -d "build/Release-iphonesimulator" ]; then
+          cp -R "build/Release-iphonesimulator/WhatsApp5s.app" "build/" || true
+        fi
+
+    - name: Package Application
+      run: |
+        cd build
+        if [ -d "WhatsApp5s.app" ]; then
+          xcrun relativize-path --bundle "WhatsApp5s.app"
+          xcodebuild -exportArchive \
+            -archivePath "WhatsApp5s.xcarchive" \
+            -exportPath "." \
+            -exportOptionsPlist ExportOptions.plist 2>/dev/null || echo "Archiving may not be complete"
+        fi
+
+    - name: List Build Contents
+      run: |
+        echo "Build directory contents:"
+        ls -la build/ 2>/dev/null || echo "Build directory empty or not found"
+
+    - name: Upload Build Artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: WhatsApp5s-Build
+        path: build/
+        retention-days: 7
+
+    - name: Upload Symbolicated DSYM (if available)
+      if: always()
+      uses: actions/upload-artifact@v3
+      with:
+        name: WhatsApp5s-Debug-DSYMs
+        path: build/*.dSYM
+        retention-days: 7
