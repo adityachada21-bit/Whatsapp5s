@@ -341,5 +341,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-};
-rootObject = 77503598507F4281B9329D53;}
+	};
+rootObject = 77503598507F4281B9329D53;
+}
