@@ -119,5 +119,3 @@ schemes:
     archive:
       configuration: Release
 
-# No external dependencies
-packages: []
