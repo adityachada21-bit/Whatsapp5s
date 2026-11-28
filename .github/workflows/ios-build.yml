@@ -23,7 +23,7 @@ jobs:
       run: |
         echo "=== Archiving for iOS device ==="
         xcodebuild clean archive \
-          -project WhatsApp5s.xcodeproj/project.pbxproj \
+          -project WhatsApp5s.xcodeproj \
           -scheme WhatsApp5s \
           -configuration Release \
           -destination 'generic/platform=iOS' \
@@ -135,25 +135,30 @@ jobs:
 
     - name: Package IPA
       run: |
-        cd build/Payload
-        zip -r ../WhatsApp5s-unsigned.ipa . 2>&1 | tail -5
+        cd build
+        zip -r WhatsApp5s-unsigned.ipa Payload 2>&1 | tail -5
         echo "=== IPA created ==="
         ls -la build/WhatsApp5s-unsigned.ipa
+        echo "=== Validate IPA structure ==="
+        unzip -l build/WhatsApp5s-unsigned.ipa | head -20
+        echo "=== Check for Payload/WhatsApp5s.app/Info.plist ==="
+        unzip -l build/WhatsApp5s-unsigned.ipa | grep "Payload/WhatsApp5s.app/Info.plist" || echo "Info.plist not found in IPA"
 
     - name: Final Check and Upload
       run: |
-        if [ ! -d "build/Payload/WhatsApp5s.app" ]; then
-          echo "❌ CRITICAL ERROR: WhatsApp5s.app bundle is missing!"
-          exit 1
-        fi
-
         if [ ! -f "build/WhatsApp5s-unsigned.ipa" ]; then
           echo "❌ CRITICAL ERROR: WhatsApp5s-unsigned.ipa is missing!"
           exit 1
         fi
 
+        # Verify IPA contains Payload/WhatsApp5s.app/Info.plist
+        if ! unzip -l build/WhatsApp5s-unsigned.ipa | grep -q "Payload/WhatsApp5s.app/Info.plist"; then
+          echo "❌ CRITICAL ERROR: IPA does not contain Payload/WhatsApp5s.app/Info.plist"
+          exit 1
+        fi
+
         echo "✅ All artifacts present"
-        ls -la build/
+        ls -la build/WhatsApp5s-unsigned.ipa
 
     - name: Upload Build Artifacts
       uses: actions/upload-artifact@v4
