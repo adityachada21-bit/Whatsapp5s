@@ -31,10 +31,14 @@ class ChatListViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-
         if (try? KeychainService.shared.retrieveToken()) != nil {
             loadChats()
-        } else if !hasPresentedTokenSetup {
+        }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if (try? KeychainService.shared.retrieveToken()) == nil && !hasPresentedTokenSetup {
             presentTokenSetup()
         }
     }
