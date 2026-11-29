@@ -7,10 +7,11 @@ targets:
     sources:
       - path: WhatsApp5s
     resources:
-      - path: WhatsApp5s/Resources
-        copy: true
+      - path: WhatsApp5s/Resources/LaunchScreen.storyboard
+      - path: WhatsApp5s/Resources/Assets.xcassets
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CODE_SIGN_STYLE: None
         CODE_SIGNING_ALLOWED: NO
         CODE_SIGNING_REQUIRED: NO
@@ -35,7 +36,7 @@ targets:
           GCC_WARN_UNINITIALIZED_AUTOS: YES_AGGRESSIVE
           GCC_WARN_UNUSED_FUNCTION: YES
           GCC_WARN_UNUSED_GETTER: YES
-          CLANG_WARN_BLOCK_CAPTURE_AUTOMATIC_LEAK: YES
+          CLANG_WARN_BLOCK_CAPTURE_AUTOMATIC: YES
           CLANG_WARN_BOOL_CONVERSION: YES
           CLANG_WARN_COMMA: YES
           CLANG_WARN_CONSTANT_CONVERSION: YES
@@ -66,10 +67,9 @@ targets:
           ONLY_ACTIVE_ARCH: NO
           GCC_WARN_64_TO_32_BIT_CONVERSION: YES
           GCC_WARN_ABOUT_RETURN_TYPE: YES_ERROR
-          GCC_WARN_UNINITIALIZED_AUTOS: YES_AGGRESSIVE
           GCC_WARN_UNUSED_FUNCTION: YES
           GCC_WARN_UNUSED_GETTER: YES
-          CLANG_WARN_BLOCK_CAPTURE_AUTOMATIC_LEAK: YES
+          CLANG_WARN_AUTOMATIC_REFERENCE_COUNTING: YES
           CLANG_WARN_BOOL_CONVERSION: YES
           CLANG_WARN_COMMA: YES
           CLANG_WARN_CONSTANT_CONVERSION: YES
@@ -118,4 +118,3 @@ schemes:
       configuration: Debug
     archive:
       configuration: Release
-
