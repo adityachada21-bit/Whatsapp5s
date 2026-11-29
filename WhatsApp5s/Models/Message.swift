@@ -3,7 +3,7 @@ import Foundation
 struct Message: Codable, Identifiable, Equatable {
     let id: String
     let body: String
-    let timestamp: TimeInterval
+    let timestamp: TimeInterval?
     let fromMe: Bool
     let senderName: String?
 }
