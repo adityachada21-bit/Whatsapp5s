@@ -7,7 +7,12 @@ class ChatDetailViewController: UIViewController {
     private var tableView: UITableView!
     private let refreshControl = UIRefreshControl()
     private let stateLabel = UILabel()
+    private let composerView = UIView()
+    private let messageField = UITextField()
+    private let sendButton = UIButton(type: .system)
+    private var composerBottomConstraint: NSLayoutConstraint!
     private var isLoading = false
+    private var isSending = false
 
     init(chat: Chat) {
         self.chat = chat
@@ -23,8 +28,15 @@ class ChatDetailViewController: UIViewController {
         title = chat.title
         view.backgroundColor = UIColor.white
         setupTableView()
+        setupComposer()
         setupStateLabel()
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillChangeFrame(_:)), name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillHide(_:)), name: UIResponder.keyboardWillHideNotification, object: nil)
         loadMessages()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
     }
 
     private func setupTableView() {
@@ -39,12 +51,50 @@ class ChatDetailViewController: UIViewController {
         tableView.refreshControl = refreshControl
         refreshControl.addTarget(self, action: #selector(refreshMessages), for: .valueChanged)
         view.addSubview(tableView)
+    }
 
+    private func setupComposer() {
+        composerView.translatesAutoresizingMaskIntoConstraints = false
+        composerView.backgroundColor = UIColor(white: 0.97, alpha: 1)
+        view.addSubview(composerView)
+
+        messageField.translatesAutoresizingMaskIntoConstraints = false
+        messageField.borderStyle = .roundedRect
+        messageField.backgroundColor = UIColor.white
+        messageField.placeholder = "Message"
+        messageField.returnKeyType = .send
+        messageField.autocorrectionType = .default
+        messageField.autocapitalizationType = .sentences
+        messageField.delegate = self
+        composerView.addSubview(messageField)
+
+        sendButton.translatesAutoresizingMaskIntoConstraints = false
+        sendButton.setTitle("Send", for: .normal)
+        sendButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 16)
+        sendButton.addTarget(self, action: #selector(sendPressed), for: .touchUpInside)
+        composerView.addSubview(sendButton)
+
+        composerBottomConstraint = composerView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         NSLayoutConstraint.activate([
+            composerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            composerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            composerBottomConstraint,
+            composerView.heightAnchor.constraint(equalToConstant: 56),
+
+            messageField.leadingAnchor.constraint(equalTo: composerView.leadingAnchor, constant: 10),
+            messageField.centerYAnchor.constraint(equalTo: composerView.centerYAnchor),
+            messageField.heightAnchor.constraint(equalToConstant: 38),
+
+            sendButton.leadingAnchor.constraint(equalTo: messageField.trailingAnchor, constant: 8),
+            sendButton.trailingAnchor.constraint(equalTo: composerView.trailingAnchor, constant: -12),
+            sendButton.centerYAnchor.constraint(equalTo: composerView.centerYAnchor),
+            sendButton.widthAnchor.constraint(equalToConstant: 48),
+
             tableView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+            tableView.bottomAnchor.constraint(equalTo: composerView.topAnchor),
+            messageField.trailingAnchor.constraint(equalTo: sendButton.leadingAnchor, constant: -8)
         ])
     }
 
@@ -58,14 +108,74 @@ class ChatDetailViewController: UIViewController {
 
         NSLayoutConstraint.activate([
             stateLabel.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            stateLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
+            stateLabel.centerYAnchor.constraint(equalTo: tableView.centerYAnchor),
             stateLabel.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
             stateLabel.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24)
         ])
     }
 
+    @objc private func keyboardWillChangeFrame(_ notification: Notification) {
+        guard let info = notification.userInfo,
+              let frame = info[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let keyboardFrame = view.convert(frame, from: nil)
+        let overlap = max(0, view.bounds.maxY - keyboardFrame.minY)
+        let duration = (info[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
+        let curve = (info[UIResponder.keyboardAnimationCurveUserInfoKey] as? NSNumber)?.uintValue ?? 7
+        composerBottomConstraint.constant = -overlap
+        UIView.animate(withDuration: duration, delay: 0, options: UIView.AnimationOptions(rawValue: curve << 16), animations: {
+            self.view.layoutIfNeeded()
+        }, completion: nil)
+    }
+
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        let info = notification.userInfo
+        let duration = (info?[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
+        composerBottomConstraint.constant = 0
+        UIView.animate(withDuration: duration) {
+            self.view.layoutIfNeeded()
+        }
+    }
+
     @objc private func refreshMessages() {
         loadMessages()
+    }
+
+    @objc private func sendPressed() {
+        sendCurrentMessage()
+    }
+
+    private func sendCurrentMessage() {
+        let text = (messageField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, !isSending else { return }
+
+        isSending = true
+        sendButton.isEnabled = false
+        messageField.isEnabled = false
+        stateLabel.text = "Sending..."
+        stateLabel.isHidden = false
+
+        let requestID = UUID().uuidString
+        WhatsAppService.shared.sendMessage(to: chat.id, text: text, clientMessageID: requestID) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isSending = false
+                self.sendButton.isEnabled = true
+                self.messageField.isEnabled = true
+
+                switch result {
+                case .success(let response) where response.success:
+                    self.messageField.text = ""
+                    self.stateLabel.isHidden = true
+                    self.loadMessages()
+                case .success:
+                    self.stateLabel.text = "The server did not confirm the message. Refresh to check before trying again."
+                    self.stateLabel.isHidden = false
+                case .failure(let error):
+                    self.stateLabel.text = "Send status could not be confirmed. Refresh the chat before trying again.\n\(error.localizedDescription)"
+                    self.stateLabel.isHidden = false
+                }
+            }
+        }
     }
 
     private func loadMessages() {
@@ -86,8 +196,10 @@ class ChatDetailViewController: UIViewController {
                 case .success(let fetchedMessages):
                     self.messages = fetchedMessages
                     self.tableView.reloadData()
-                    self.stateLabel.text = fetchedMessages.isEmpty ? "No messages found in this chat." : nil
-                    self.stateLabel.isHidden = !fetchedMessages.isEmpty
+                    if !self.isSending {
+                        self.stateLabel.text = fetchedMessages.isEmpty ? "No messages found in this chat." : nil
+                        self.stateLabel.isHidden = !fetchedMessages.isEmpty
+                    }
                     if !fetchedMessages.isEmpty {
                         self.tableView.scrollToRow(at: IndexPath(row: fetchedMessages.count - 1, section: 0), at: .bottom, animated: false)
                     }
@@ -110,5 +222,13 @@ extension ChatDetailViewController: UITableViewDataSource {
         let cell = tableView.dequeueReusableCell(withIdentifier: MessageTableViewCell.reuseIdentifier, for: indexPath) as! MessageTableViewCell
         cell.configure(with: messages[indexPath.row])
         return cell
+    }
+}
+
+extension ChatDetailViewController: UITextFieldDelegate {
+
+    func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+        sendCurrentMessage()
+        return false
     }
 }
