@@ -7,8 +7,7 @@
       "subtype": "retina4",
       "extent": "full-screen",
       "minimum-system-version": "7.0",
-      "orientation": "portrait",
-      "size": "320x568"
+      "orientation": "portrait"
     }
   ],
   "info": {
