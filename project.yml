@@ -9,6 +9,7 @@ targets:
     resources:
       - path: WhatsApp5s/Resources
         copy: true
+      - path: WhatsApp5s/Default-568h@2x.png
     settings:
       base:
         CODE_SIGN_STYLE: None
