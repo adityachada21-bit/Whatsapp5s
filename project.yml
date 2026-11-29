@@ -7,7 +7,6 @@ targets:
     sources:
       - path: WhatsApp5s
     resources:
-      - path: WhatsApp5s/Resources/LaunchScreen.storyboard
       - path: WhatsApp5s/Resources/Assets.xcassets
     settings:
       base:
