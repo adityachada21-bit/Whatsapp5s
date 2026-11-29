@@ -13,6 +13,7 @@ class ChatListViewController: UIViewController {
     private var statusView: UIStackView?
     private var loadingView: UIStackView?
     private var errorView: UIStackView?
+    private var hasPresentedTokenSetup = false
 
     // MARK: - Lifecycle
 
@@ -20,11 +21,22 @@ class ChatListViewController: UIViewController {
         super.viewDidLoad()
         setupUI()
         navigationItem.title = "Chats"
+        navigationItem.rightBarButtonItem = UIBarButtonItem(
+            title: "Settings",
+            style: .plain,
+            target: self,
+            action: #selector(settingsTapped)
+        )
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        loadChats()
+
+        if (try? KeychainService.shared.retrieveToken()) != nil {
+            loadChats()
+        } else if !hasPresentedTokenSetup {
+            presentTokenSetup()
+        }
     }
 
     // MARK: - Setup
@@ -68,6 +80,25 @@ class ChatListViewController: UIViewController {
 
     @objc private func refreshControlValueChanged() {
         loadChats(refresh: true)
+    }
+
+    // MARK: - API Configuration
+
+    @objc private func settingsTapped() {
+        presentTokenSetup()
+    }
+
+    private func presentTokenSetup() {
+        guard presentedViewController == nil else { return }
+        hasPresentedTokenSetup = true
+
+        let setupController = TokenSetupViewController()
+        setupController.onTokenSaved = { [weak self] in
+            self?.loadChats()
+        }
+        let navigationController = UINavigationController(rootViewController: setupController)
+        navigationController.modalPresentationStyle = .formSheet
+        present(navigationController, animated: true)
     }
 
     // MARK: - Data Loading
