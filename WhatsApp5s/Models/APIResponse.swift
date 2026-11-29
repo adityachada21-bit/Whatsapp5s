@@ -14,3 +14,8 @@ struct ChatsResponse: Codable {
     let success: Bool
     let chats: [Chat]
 }
+
+struct MessagesResponse: Codable {
+    let success: Bool
+    let messages: [Message]
+}

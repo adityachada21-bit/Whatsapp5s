@@ -76,6 +76,29 @@ class WhatsAppService {
         }
     }
 
+    // The bridge contract returns messages oldest-first and timestamps as Unix seconds.
+    func fetchMessages(for chatID: String, limit: Int = 50, completion: @escaping (Result<[Message], WhatsAppServiceError>) -> Void) {
+        var components = URLComponents(
+            url: baseURL.appendingPathComponent("api/v1/chats").appendingPathComponent(chatID).appendingPathComponent("messages"),
+            resolvingAgainstBaseURL: false
+        )
+        components?.queryItems = [URLQueryItem(name: "limit", value: String(max(1, min(limit, 100))))]
+
+        guard let url = components?.url else {
+            completion(.failure(.invalidURL))
+            return
+        }
+
+        performRequest(url: url, responseType: MessagesResponse.self) { result in
+            switch result {
+            case .success(let response):
+                completion(.success(response.messages))
+            case .failure(let error):
+                completion(.failure(error))
+            }
+        }
+    }
+
     // MARK: - Private Helpers
 
     private func buildURL(path: String) -> URL {
