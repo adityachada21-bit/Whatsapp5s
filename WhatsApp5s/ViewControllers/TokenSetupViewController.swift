@@ -102,14 +102,14 @@ final class TokenSetupViewController: UIViewController, UITextFieldDelegate {
     private func registerForKeyboardNotifications() {
         let center = NotificationCenter.default
         keyboardObserverTokens.append(center.addObserver(
-            forName: .UIKeyboardWillChangeFrame,
+            forName: UIResponder.keyboardWillChangeFrameNotification,
             object: nil,
             queue: .main
         ) { [weak self] notification in
             self?.keyboardFrameWillChange(notification)
         })
         keyboardObserverTokens.append(center.addObserver(
-            forName: .UIKeyboardWillHide,
+            forName: UIResponder.keyboardWillHideNotification,
             object: nil,
             queue: .main
         ) { [weak self] notification in
@@ -120,13 +120,13 @@ final class TokenSetupViewController: UIViewController, UITextFieldDelegate {
     private func keyboardFrameWillChange(_ notification: Notification) {
         guard
             let userInfo = notification.userInfo,
-            let frameValue = userInfo[UIKeyboardFrameEndUserInfoKey] as? NSValue
+            let frameValue = userInfo[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue
         else { return }
 
         let keyboardFrame = view.convert(frameValue.cgRectValue, from: nil)
         let overlap = max(0, view.bounds.maxY - keyboardFrame.minY - view.safeAreaInsets.bottom)
-        let duration = (userInfo[UIKeyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
-        let curve = (userInfo[UIKeyboardAnimationCurveUserInfoKey] as? NSNumber)?.uintValue ??  UIView.AnimationCurve.easeInOut.rawValue
+        let duration = (userInfo[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
+        let curve = (userInfo[UIResponder.keyboardAnimationCurveUserInfoKey] as? NSNumber)?.uintValue ?? UInt(UIView.AnimationCurve.easeInOut.rawValue)
         let options = UIView.AnimationOptions(rawValue: curve << 16)
 
         UIView.animate(withDuration: duration, delay: 0, options: options, animations: {
