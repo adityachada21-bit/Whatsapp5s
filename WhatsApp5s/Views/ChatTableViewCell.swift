@@ -9,7 +9,7 @@ class ChatTableViewCell: UITableViewCell {
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        label.textColor = UIColor.label
+        label.textColor = UIColor.black
         label.numberOfLines = 1
         return label
     }()
@@ -40,7 +40,7 @@ class ChatTableViewCell: UITableViewCell {
 
     private let pinnedImageView: UIImageView = {
         let image = UIImageView()
-        image.image = UIImage(systemName: "pin.fill")
+        image.image = nil
         image.tintColor = UIColor.systemBlue
         image.contentMode = .scaleAspectFit
         image.isHidden = true
@@ -49,7 +49,7 @@ class ChatTableViewCell: UITableViewCell {
 
     private let mutedImageView: UIImageView = {
         let image = UIImageView()
-        image.image = UIImage(systemName: "speaker.slash.fill")
+        image.image = nil
         image.tintColor = UIColor.systemGray
         image.contentMode = .scaleAspectFit
         image.isHidden = true
@@ -85,7 +85,7 @@ class ChatTableViewCell: UITableViewCell {
 
     private func setupUI() {
         selectionStyle = .none
-        backgroundColor = UIColor.systemBackground
+        backgroundColor = UIColor.white
 
         let contentStack = UIStackView(arrangedSubviews: [titleLabel, unreadBadgeView])
         contentStack.axis = .horizontal
@@ -123,8 +123,8 @@ class ChatTableViewCell: UITableViewCell {
         ])
 
         NSLayoutConstraint.activate([
-            unreadBadgeView.heightAnchor.constraint(greaterThanOrEqualTo: 22),
-            unreadBadgeView.widthAnchor.constraint(greaterThanOrEqualTo: 16)
+            unreadBadgeView.heightAnchor.constraint(greaterThanOrEqualToConstant: CGFloat(22)),
+            unreadBadgeView.widthAnchor.constraint(greaterThanOrEqualToConstant: CGFloat(16))
         ])
     }
 

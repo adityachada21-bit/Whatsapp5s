@@ -30,7 +30,7 @@ class ChatListViewController: UIViewController {
     // MARK: - Setup
 
     private func setupUI() {
-        view.backgroundColor = UIColor.systemBackground
+        view.backgroundColor = UIColor.white
 
         setupTableView()
         setupRefreshControl()
@@ -44,7 +44,7 @@ class ChatListViewController: UIViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 70
         tableView.separatorStyle = .singleLine
-        tableView.backgroundColor = UIColor.systemBackground
+        tableView.backgroundColor = UIColor.white
 
         // Register cell
         tableView.register(ChatTableViewCell.self, forCellReuseIdentifier: ChatTableViewCell.reuseIdentifier)
@@ -150,14 +150,14 @@ class ChatListViewController: UIViewController {
     }
 
     private func createLoadingView() -> UIStackView {
-        let activityIndicator = UIActivityIndicatorView(style: .medium)
+        let activityIndicator = UIActivityIndicatorView(style: .gray)
         activityIndicator.startAnimating()
         activityIndicator.hidesWhenStopped = true
 
         let label = UILabel()
         label.text = "Loading chats..."
         label.font = UIFont.systemFont(ofSize: 16, weight: .medium)
-        label.textColor = UIColor.label
+        label.textColor = UIColor.black
 
         let stackView = UIStackView(arrangedSubviews: [activityIndicator, label])
         stackView.axis = .horizontal
@@ -170,8 +170,8 @@ class ChatListViewController: UIViewController {
     }
 
     private func createEmptyStateView() -> UIStackView {
-        let image = UIImageView(image: UIImage(systemName: "message"))
-        image.tintColor = UIColor.secondaryLabel
+        let image = UIImageView(image: nil)
+        image.tintColor = UIColor.darkGray
         image.contentMode = .scaleAspectFit
         image.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
@@ -182,13 +182,13 @@ class ChatListViewController: UIViewController {
         let titleLabel = UILabel()
         titleLabel.text = "No chats yet"
         titleLabel.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
-        titleLabel.textColor = UIColor.label
+        titleLabel.textColor = UIColor.black
         titleLabel.textAlignment = .center
 
         let messageLabel = UILabel()
         messageLabel.text = "When you start WhatsApp Web, your chats will appear here."
         messageLabel.font = UIFont.systemFont(ofSize: 16)
-        messageLabel.textColor = UIColor.secondaryLabel
+        messageLabel.textColor = UIColor.darkGray
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
 
@@ -203,7 +203,7 @@ class ChatListViewController: UIViewController {
     }
 
     private func createErrorView(message: String) -> UIStackView {
-        let image = UIImageView(image: UIImage(systemName: "exclamationmark.octagon"))
+        let image = UIImageView(image: nil)
         image.tintColor = UIColor.systemRed
         image.contentMode = .scaleAspectFit
         image.translatesAutoresizingMaskIntoConstraints = false
@@ -215,13 +215,13 @@ class ChatListViewController: UIViewController {
         let titleLabel = UILabel()
         titleLabel.text = "Error Loading Chats"
         titleLabel.font = UIFont.systemFont(ofSize: 20, weight: .semibold)
-        titleLabel.textColor = UIColor.label
+        titleLabel.textColor = UIColor.black
         titleLabel.textAlignment = .center
 
         let messageLabel = UILabel()
         messageLabel.text = message
         messageLabel.font = UIFont.systemFont(ofSize: 16)
-        messageLabel.textColor = UIColor.secondaryLabel
+        messageLabel.textColor = UIColor.darkGray
         messageLabel.textAlignment = .center
         messageLabel.numberOfLines = 0
 
@@ -273,13 +273,13 @@ extension ChatListViewController: UITableViewDelegate {
         let chat = chats[indexPath.row]
 
         let conversationVC = UIViewController()
-        conversationVC.view.backgroundColor = UIColor.systemBackground
+        conversationVC.view.backgroundColor = UIColor.white
         conversationVC.navigationItem.title = chat.title
 
         let label = UILabel()
         label.text = "Message history not yet implemented"
         label.font = UIFont.systemFont(ofSize: 18)
-        label.textColor = UIColor.secondaryLabel
+        label.textColor = UIColor.darkGray
         label.textAlignment = .center
         label.translatesAutoresizingMaskIntoConstraints = false
 
