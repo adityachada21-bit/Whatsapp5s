@@ -142,7 +142,7 @@ final class TokenSetupViewController: UIViewController, UITextFieldDelegate {
 
     private func keyboardWillHide(_ notification: Notification) {
         let userInfo = notification.userInfo
-        let duration = (userInfo?[UIKeyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
+        let duration = (userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? NSNumber)?.doubleValue ?? 0.25
         UIView.animate(withDuration: duration) {
             self.scrollView.contentInset.bottom = 0
             self.scrollView.scrollIndicatorInsets.bottom = 0
