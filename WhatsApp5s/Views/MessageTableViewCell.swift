@@ -73,10 +73,15 @@ class MessageTableViewCell: UITableViewCell {
 
     func configure(with message: Message) {
         bodyLabel.text = message.body
-        let date = Date(timeIntervalSince1970: message.timestamp)
-        let formatter = DateFormatter()
-        formatter.dateFormat = "h:mm a"
-        timeLabel.text = formatter.string(from: date)
+
+        if let timestamp = message.timestamp {
+            let date = Date(timeIntervalSince1970: timestamp)
+            let formatter = DateFormatter()
+            formatter.dateFormat = "h:mm a"
+            timeLabel.text = formatter.string(from: date)
+        } else {
+            timeLabel.text = nil
+        }
 
         if message.fromMe {
             bubbleView.backgroundColor = UIColor(red: 0.83, green: 0.94, blue: 0.84, alpha: 1)
