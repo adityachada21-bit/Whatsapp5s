@@ -56,7 +56,7 @@ jobs:
       run: |
         echo "=== Validating LaunchScreen.storyboard with ibtool ==="
         mkdir -p "$RUNNER_TEMP/ibtool-output"
-        ibtool --compile "$RUNNER_TEMP/ibtool-output/LaunchScreen.storyboardc" WhatsApp5s/Resources/LaunchScreen.storyboard 2>&1
+        ibtool --compile "$RUNNER_TEMP/ibtool-output/LaunchScreen.storyboardc" --minimum-deployment-target 12.0 WhatsApp5s/Resources/LaunchScreen.storyboard 2>&1
         if [ -d "$RUNNER_TEMP/ibtool-output/LaunchScreen.storyboardc" ]; then
           echo "✅ ibtool compilation (validation) passed"
         else
