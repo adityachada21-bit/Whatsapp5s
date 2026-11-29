@@ -19,3 +19,9 @@ struct MessagesResponse: Codable {
     let success: Bool
     let messages: [Message]
 }
+
+struct SendMessageResponse: Codable {
+    let success: Bool
+    let messageId: String?
+    let status: String?
+}
