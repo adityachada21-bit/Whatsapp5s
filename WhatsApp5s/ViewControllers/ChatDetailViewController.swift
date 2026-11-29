@@ -12,6 +12,7 @@ class ChatDetailViewController: UIViewController {
     private let sendButton = UIButton(type: .system)
     private var composerBottomConstraint: NSLayoutConstraint!
     private var isLoading = false
+    private var reloadPending = false
     private var isSending = false
 
     init(chat: Chat) {
@@ -179,7 +180,10 @@ class ChatDetailViewController: UIViewController {
     }
 
     private func loadMessages() {
-        guard !isLoading else { return }
+        guard !isLoading else {
+            reloadPending = true
+            return
+        }
         isLoading = true
         if messages.isEmpty {
             stateLabel.text = "Loading messages..."
@@ -206,6 +210,13 @@ class ChatDetailViewController: UIViewController {
                 case .failure(let error):
                     self.stateLabel.text = "Couldn't load messages.\n\(error.localizedDescription)\nPull down to retry."
                     self.stateLabel.isHidden = false
+                }
+
+                // A refresh requested while this request was in flight must not be lost.
+                // This matters when a send succeeds while an older message load is running.
+                if self.reloadPending {
+                    self.reloadPending = false
+                    self.loadMessages()
                 }
             }
         }
