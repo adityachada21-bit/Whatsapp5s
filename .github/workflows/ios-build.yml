@@ -133,6 +133,17 @@ jobs:
           exit 1
         fi
 
+        # XcodeGen currently leaves this legacy launch image out of the app bundle.
+        # Copy it into the bundle root so iOS can detect the 4-inch display class.
+        LAUNCH_IMAGE_SOURCE="WhatsApp5s/Default-568h@2x.png"
+        LAUNCH_IMAGE_DEST="build/Payload/WhatsApp5s.app/Default-568h@2x.png"
+        if [ ! -f "$LAUNCH_IMAGE_SOURCE" ]; then
+          echo "❌ ERROR: Required 4-inch launch image is missing from the checkout"
+          exit 1
+        fi
+        cp "$LAUNCH_IMAGE_SOURCE" "$LAUNCH_IMAGE_DEST"
+        echo "✅ Added 4-inch launch image to app bundle: $LAUNCH_IMAGE_DEST"
+
         echo "=== Payload contents ==="
         ls -la build/Payload/
 
@@ -161,6 +172,24 @@ jobs:
           exit 1
         fi
         echo "✅ Info.plist found"
+
+        # Verify the legacy 4-inch launch image is physically in the app bundle.
+        LAUNCH_IMAGE="$APP_PATH/Default-568h@2x.png"
+        if [ ! -f "$LAUNCH_IMAGE" ]; then
+          echo "❌ ERROR: 4-inch launch image is missing from app bundle"
+          exit 1
+        fi
+        IMAGE_SIZE=$(sips -g pixelWidth -g pixelHeight "$LAUNCH_IMAGE" | awk '/pixelWidth/{w=$2} /pixelHeight/{h=$2} END{print w "x" h}')
+        if [ "$IMAGE_SIZE" != "640x1136" ]; then
+          echo "❌ ERROR: 4-inch launch image is $IMAGE_SIZE, expected 640x1136"
+          exit 1
+        fi
+        LAUNCH_NAME=$(/usr/libexec/PlistBuddy -c "Print :UILaunchImages:0:UILaunchImageName" "$APP_PATH/Info.plist" 2>/dev/null)
+        if [ "$LAUNCH_NAME" != "Default-568h" ]; then
+          echo "❌ ERROR: UILaunchImages names '$LAUNCH_NAME', expected 'Default-568h'"
+          exit 1
+        fi
+        echo "✅ 4-inch launch image and Info.plist declaration verified ($IMAGE_SIZE)"
 
         # Extract bundle identifier
         BUNDLE_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$APP_PATH/Info.plist" 2>/dev/null)
