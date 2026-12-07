@@ -1,6 +1,6 @@
 import UIKit
 
-class MessageTableViewCell: UITableViewCell {
+class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
 
     static let reuseIdentifier = "MessageTableViewCell"
 
@@ -11,14 +11,31 @@ class MessageTableViewCell: UITableViewCell {
         return view
     }()
 
-    private let bodyLabel: UILabel = {
-        let label = UILabel()
+    private let bodyLabel: UITextView = {
+        let label = UITextView()
         label.font = UIFont.systemFont(ofSize: 16)
-        label.numberOfLines = 0
-        label.textColor = UIColor.black
+        label.textColor = .black
+        label.backgroundColor = .clear
+        label.isEditable = false
+        label.isSelectable = true
+        label.isScrollEnabled = false
+        label.dataDetectorTypes = [.link]
+        label.textContainerInset = .zero
+        label.textContainer.lineFragmentPadding = 0
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
+
+    private let senderLabel: UILabel = {
+        let label = UILabel()
+        label.font = UIFont.boldSystemFont(ofSize: 13)
+        label.textColor = UIColor(red: 0.05, green: 0.45, blue: 0.35, alpha: 1)
+        label.numberOfLines = 0
+        label.translatesAutoresizingMaskIntoConstraints = false
+        return label
+    }()
+    private var senderHeight: NSLayoutConstraint!
+    private var senderSpacing: NSLayoutConstraint!
 
     private let timeLabel: UILabel = {
         let label = UILabel()
@@ -39,17 +56,25 @@ class MessageTableViewCell: UITableViewCell {
         contentView.backgroundColor = UIColor.white
 
         contentView.addSubview(bubbleView)
+        bubbleView.addSubview(senderLabel)
         bubbleView.addSubview(bodyLabel)
+        bodyLabel.delegate = self
         bubbleView.addSubview(timeLabel)
 
         leadingConstraint = bubbleView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 12)
         trailingConstraint = bubbleView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -12)
 
+        senderHeight = senderLabel.heightAnchor.constraint(equalToConstant: 0)
+        senderSpacing = bodyLabel.topAnchor.constraint(equalTo: senderLabel.bottomAnchor)
         NSLayoutConstraint.activate([
             bubbleView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 5),
             bubbleView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -5),
             bubbleView.widthAnchor.constraint(lessThanOrEqualTo: contentView.widthAnchor, multiplier: 0.78),
-            bodyLabel.topAnchor.constraint(equalTo: bubbleView.topAnchor, constant: 9),
+            senderLabel.topAnchor.constraint(equalTo: bubbleView.topAnchor, constant: 9),
+            senderLabel.leadingAnchor.constraint(equalTo: bodyLabel.leadingAnchor),
+            senderLabel.trailingAnchor.constraint(equalTo: bodyLabel.trailingAnchor),
+            senderSpacing,
+            bubbleView.widthAnchor.constraint(equalTo: contentView.widthAnchor, multiplier: 0.78),
             bodyLabel.leadingAnchor.constraint(equalTo: bubbleView.leadingAnchor, constant: 11),
             bodyLabel.trailingAnchor.constraint(equalTo: bubbleView.trailingAnchor, constant: -11),
             timeLabel.topAnchor.constraint(equalTo: bodyLabel.bottomAnchor, constant: 4),
@@ -65,6 +90,7 @@ class MessageTableViewCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+        senderLabel.text = nil
         bodyLabel.text = nil
         timeLabel.text = nil
         leadingConstraint.isActive = false
@@ -72,6 +98,13 @@ class MessageTableViewCell: UITableViewCell {
     }
 
     func configure(with message: Message) {
+        leadingConstraint.isActive = false
+        trailingConstraint.isActive = false
+        let sender = message.senderName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        let showSender = !message.fromMe && !sender.isEmpty
+        senderLabel.text = showSender ? sender : nil
+        senderHeight.isActive = !showSender
+        senderSpacing.constant = showSender ? 4 : 0
         bodyLabel.text = message.body
 
         if let timestamp = message.timestamp {
@@ -90,5 +123,9 @@ class MessageTableViewCell: UITableViewCell {
             bubbleView.backgroundColor = UIColor(white: 0.94, alpha: 1)
             leadingConstraint.isActive = true
         }
+    }
+    func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
+        guard let scheme = URL.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return false }
+        return true
     }
 }
