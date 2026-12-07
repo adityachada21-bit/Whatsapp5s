@@ -99,6 +99,13 @@ class WhatsAppService {
         }
     }
 
+    func refreshMessages(for chatID: String, completion: @escaping (Result<[Message], WhatsAppServiceError>) -> Void) {
+        let url = baseURL.appendingPathComponent("api/v1/chats").appendingPathComponent(chatID).appendingPathComponent("refresh")
+        performRequest(url: url, responseType: MessagesResponse.self) { result in
+            completion(result.map { $0.messages })
+        }
+    }
+
     // A send request is deliberately issued once. Callers must not retry after a timeout,
     // because WhatsApp may have accepted the message even if the response was lost.
     func sendMessage(to chatID: String, text: String, clientMessageID: String, completion: @escaping (Result<SendMessageResponse, WhatsAppServiceError>) -> Void) {
