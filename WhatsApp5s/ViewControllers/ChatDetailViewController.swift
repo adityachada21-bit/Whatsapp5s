@@ -13,6 +13,64 @@ class ChatDetailViewController: UIViewController {
     private var composerBottomConstraint: NSLayoutConstraint!
     private var isLoading = false
     private var isSending = false
+    private var pollTimer: Timer?
+    private var isPolling = false
+    private var pending: [Message] = []
+    private var cacheSeen: Set<String>?
+    private var visibleChat = false
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        visibleChat = true
+        pollTimer?.invalidate()
+        pollTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.pollMessages() }
+        pollMessages()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        visibleChat = false
+        pollTimer?.invalidate()
+        pollTimer = nil
+    }
+
+    private func sameID(_ a: String, _ b: String) -> Bool {
+        return a == b || a.hasPrefix(b + "_") || b.hasPrefix(a + "_")
+    }
+
+    private func pollMessages() {
+        guard visibleChat, !isLoading, !isSending, !isPolling else { return }
+        isPolling = true
+        WhatsAppService.shared.refreshMessages(for: chat.id) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isPolling = false
+                guard self.visibleChat, !self.isLoading, !self.isSending,
+                      case .success(let incoming) = result else { return }
+                let old = self.messages
+                let seen = self.cacheSeen
+                self.cacheSeen = Set(incoming.map { $0.id })
+                for item in incoming {
+                    if let i = self.messages.firstIndex(where: { self.sameID($0.id, item.id) }) {
+                        self.messages[i].ack = item.ack ?? self.messages[i].ack
+                    } else if seen != nil, !seen!.contains(item.id), !item.body.isEmpty,
+                              !self.pending.contains(where: { $0.body == item.body && item.fromMe }) {
+                        self.messages.append(item)
+                    }
+                }
+                if old != self.messages {
+                    let nearBottom = self.tableView.contentSize.height - self.tableView.contentOffset.y - self.tableView.bounds.height < 100
+                    self.tableView.reloadData()
+                    if nearBottom { self.scrollBottom() }
+                }
+            }
+        }
+    }
+
+    private func scrollBottom() {
+        guard !messages.isEmpty else { return }
+        tableView.scrollToRow(at: IndexPath(row: messages.count - 1, section: 0), at: .bottom, animated: false)
+    }
 
     init(chat: Chat) {
         self.chat = chat
@@ -58,6 +116,7 @@ class ChatDetailViewController: UIViewController {
     }
 
     deinit {
+        pollTimer?.invalidate()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -168,15 +227,19 @@ class ChatDetailViewController: UIViewController {
 
     private func sendCurrentMessage() {
         let text = (messageField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !isSending else { return }
+        guard !text.isEmpty, !isSending, !isLoading else { return }
 
         isSending = true
         sendButton.isEnabled = false
         messageField.isEnabled = false
-        stateLabel.text = "Sending..."
-        stateLabel.isHidden = false
-
+        stateLabel.isHidden = true
         let requestID = UUID().uuidString
+        let local = Message(id: requestID, body: text, timestamp: Date().timeIntervalSince1970, fromMe: true, senderName: nil, mediaId: nil, ack: 0)
+        pending.append(local)
+        messages.append(local)
+        messageField.text = ""
+        tableView.reloadData()
+        scrollBottom()
         WhatsAppService.shared.sendMessage(to: chat.id, text: text, clientMessageID: requestID) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self = self else { return }
@@ -186,18 +249,32 @@ class ChatDetailViewController: UIViewController {
 
                 switch result {
                 case .success(let response) where response.success:
-                    self.messageField.text = ""
+                    if let id = response.messageId, let i = self.messages.firstIndex(where: { $0.id == requestID }) {
+                        let confirmed = Message(id: id, body: text, timestamp: local.timestamp, fromMe: true, senderName: nil, mediaId: nil, ack: response.ack)
+                        self.messages[i] = confirmed
+                        self.pending.removeAll { $0.id == requestID }
+                        self.pending.append(confirmed)
+                    }
                     self.stateLabel.isHidden = true
-                    self.loadMessages()
+                    self.pollMessages()
                 case .success:
+                    self.markUnconfirmed(requestID)
                     self.stateLabel.text = "The server did not confirm the message. Refresh to check before trying again."
                     self.stateLabel.isHidden = false
                 case .failure(let error):
+                    self.markUnconfirmed(requestID)
                     self.stateLabel.text = "Send status could not be confirmed. Refresh the chat before trying again.\n\(error.localizedDescription)"
                     self.stateLabel.isHidden = false
                 }
+                self.tableView.reloadData()
+                self.scrollBottom()
             }
         }
+    }
+
+    private func markUnconfirmed(_ id: String) {
+        if let i = messages.firstIndex(where: { $0.id == id }) { messages[i].ack = -1 }
+        if let i = pending.firstIndex(where: { $0.id == id }) { pending[i].ack = -1 }
     }
 
     private func showPhoto(id: String) {
@@ -207,7 +284,7 @@ class ChatDetailViewController: UIViewController {
     }
 
     private func loadMessages() {
-        guard !isLoading else { return }
+        guard !isLoading, !isSending else { refreshControl.endRefreshing(); return }
         isLoading = true
         if messages.isEmpty {
             stateLabel.text = "Loading messages..."
@@ -222,15 +299,15 @@ class ChatDetailViewController: UIViewController {
 
                 switch result {
                 case .success(let fetchedMessages):
-                    self.messages = fetchedMessages
+                    self.pending.removeAll { local in fetchedMessages.contains { self.sameID($0.id, local.id) } }
+                    self.messages = fetchedMessages + self.pending
+                    self.pollMessages()
                     self.tableView.reloadData()
                     if !self.isSending {
                         self.stateLabel.text = fetchedMessages.isEmpty ? "No messages found in this chat." : nil
                         self.stateLabel.isHidden = !fetchedMessages.isEmpty
                     }
-                    if !fetchedMessages.isEmpty {
-                        self.tableView.scrollToRow(at: IndexPath(row: fetchedMessages.count - 1, section: 0), at: .bottom, animated: false)
-                    }
+                    self.scrollBottom()
                 case .failure(let error):
                     self.stateLabel.text = "Couldn't load messages.\n\(error.localizedDescription)\nPull down to retry."
                     self.stateLabel.isHidden = false
