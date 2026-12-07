@@ -6,6 +6,7 @@ struct Chat: Codable, Identifiable, Equatable {
     let unreadCount: Int
     let pinned: Bool
     let muted: Bool
+    let avatarId: String?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -13,5 +14,6 @@ struct Chat: Codable, Identifiable, Equatable {
         case unreadCount
         case pinned
         case muted
+        case avatarId
     }
 }
