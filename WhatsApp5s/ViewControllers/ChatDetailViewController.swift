@@ -26,6 +26,28 @@ class ChatDetailViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         title = chat.title
+        navigationItem.largeTitleDisplayMode = .never
+        let avatar = UIImageView(image: ChatTableViewCell.placeholder(group: chat.id.hasSuffix("@g.us")))
+        avatar.contentMode = .scaleAspectFill
+        avatar.clipsToBounds = true
+        avatar.layer.cornerRadius = 15
+        avatar.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([avatar.widthAnchor.constraint(equalToConstant: 30), avatar.heightAnchor.constraint(equalToConstant: 30)])
+        let name = UILabel()
+        name.text = chat.title
+        name.font = UIFont.boldSystemFont(ofSize: 15)
+        name.lineBreakMode = .byTruncatingTail
+        let header = UIStackView(arrangedSubviews: [avatar, name])
+        header.alignment = .center
+        header.spacing = 7
+        navigationItem.titleView = header
+        if let id = chat.avatarId {
+            WhatsAppService.shared.fetchImage(id: id, thumbnail: true) { [weak avatar] data in
+                DispatchQueue.main.async {
+                    if let data = data, let image = UIImage(data: data) { avatar?.image = image }
+                }
+            }
+        }
         view.backgroundColor = UIColor.white
         setupTableView()
         setupComposer()
@@ -179,29 +201,9 @@ class ChatDetailViewController: UIViewController {
     }
 
     private func showPhoto(id: String) {
-        let viewer = UIViewController()
-        viewer.title = "Photo"
-        viewer.view.backgroundColor = .black
-        let imageView = UIImageView()
-        imageView.contentMode = .scaleAspectFit
-        imageView.translatesAutoresizingMaskIntoConstraints = false
-        viewer.view.addSubview(imageView)
-        NSLayoutConstraint.activate([
-            imageView.topAnchor.constraint(equalTo: viewer.view.safeAreaLayoutGuide.topAnchor),
-            imageView.bottomAnchor.constraint(equalTo: viewer.view.safeAreaLayoutGuide.bottomAnchor),
-            imageView.leadingAnchor.constraint(equalTo: viewer.view.leadingAnchor),
-            imageView.trailingAnchor.constraint(equalTo: viewer.view.trailingAnchor)
-        ])
-        navigationController?.pushViewController(viewer, animated: true)
-        WhatsAppService.shared.fetchImage(id: id, thumbnail: false) { [weak viewer, weak imageView] data in
-            DispatchQueue.main.async {
-                if let data = data, let image = UIImage(data: data) {
-                    imageView?.image = image
-                } else {
-                    viewer?.title = "Image unavailable"
-                }
-            }
-        }
+        let viewer = FullScreenPhotoController(mediaId: id)
+        viewer.modalPresentationStyle = .fullScreen
+        present(viewer, animated: true)
     }
 
     private func loadMessages() {
@@ -258,4 +260,91 @@ extension ChatDetailViewController: UITextFieldDelegate {
         sendCurrentMessage()
         return false
     }
+}
+
+
+private final class FullScreenPhotoController: UIViewController, UIScrollViewDelegate {
+    private let mediaId: String
+    private let scroll = UIScrollView()
+    private let photo = UIImageView()
+    private let close = UIButton(type: .system)
+    private let status = UILabel()
+    private var task: URLSessionDataTask?
+    init(mediaId: String) {
+        self.mediaId = mediaId
+        super.init(nibName: nil, bundle: nil)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:)") }
+    override var prefersStatusBarHidden: Bool { return true }
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        view.backgroundColor = .black
+        scroll.frame = view.bounds
+        scroll.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        scroll.contentInsetAdjustmentBehavior = .never
+        scroll.minimumZoomScale = 1
+        scroll.maximumZoomScale = 4
+        scroll.delegate = self
+        photo.frame = scroll.bounds
+        photo.contentMode = .scaleAspectFit
+        scroll.addSubview(photo)
+        scroll.contentSize = photo.bounds.size
+        view.addSubview(scroll)
+        close.setTitle("×", for: .normal)
+        close.titleLabel?.font = UIFont.systemFont(ofSize: 32)
+        close.setTitleColor(.white, for: .normal)
+        close.backgroundColor = UIColor(white: 0.15, alpha: 0.8)
+        close.layer.cornerRadius = 22
+        close.accessibilityLabel = "Close photo"
+        close.translatesAutoresizingMaskIntoConstraints = false
+        close.addTarget(self, action: #selector(dismissPhoto), for: .touchUpInside)
+        view.addSubview(close)
+        status.text = "Loading image…"
+        status.textColor = .white
+        status.textAlignment = .center
+        status.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(status)
+        NSLayoutConstraint.activate([
+            close.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 12),
+            close.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 12),
+            close.widthAnchor.constraint(equalToConstant: 44), close.heightAnchor.constraint(equalToConstant: 44),
+            status.centerXAnchor.constraint(equalTo: view.centerXAnchor), status.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+        ])
+        let double = UITapGestureRecognizer(target: self, action: #selector(zoomTap(_:)))
+        double.numberOfTapsRequired = 2
+        let single = UITapGestureRecognizer(target: self, action: #selector(toggleControls))
+        single.require(toFail: double)
+        scroll.addGestureRecognizer(double)
+        scroll.addGestureRecognizer(single)
+        let swipe = UISwipeGestureRecognizer(target: self, action: #selector(swipeDown))
+        swipe.direction = .down
+        scroll.addGestureRecognizer(swipe)
+        task = WhatsAppService.shared.fetchImage(id: mediaId, thumbnail: false) { [weak self] data in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                if let data = data, let image = UIImage(data: data) {
+                    self.photo.image = image
+                    self.status.isHidden = true
+                } else { self.status.text = "Image unavailable" }
+            }
+        }
+    }
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if scroll.zoomScale == 1 {
+            photo.frame = scroll.bounds
+            scroll.contentSize = photo.bounds.size
+        }
+    }
+    func viewForZooming(in scrollView: UIScrollView) -> UIView? { return photo }
+    @objc private func dismissPhoto() { dismiss(animated: true) }
+    @objc private func swipeDown() { if scroll.zoomScale <= 1.01 { dismissPhoto() } }
+    @objc private func toggleControls() { close.isHidden.toggle() }
+    @objc private func zoomTap(_ tap: UITapGestureRecognizer) {
+        if scroll.zoomScale > 1.01 { scroll.setZoomScale(1, animated: true); return }
+        let point = tap.location(in: photo)
+        let w = scroll.bounds.width / 2.5, h = scroll.bounds.height / 2.5
+        scroll.zoom(to: CGRect(x: point.x-w/2, y: point.y-h/2, width: w, height: h), animated: true)
+    }
+    deinit { task?.cancel() }
 }
