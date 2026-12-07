@@ -178,6 +178,32 @@ class ChatDetailViewController: UIViewController {
         }
     }
 
+    private func showPhoto(id: String) {
+        let viewer = UIViewController()
+        viewer.title = "Photo"
+        viewer.view.backgroundColor = .black
+        let imageView = UIImageView()
+        imageView.contentMode = .scaleAspectFit
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        viewer.view.addSubview(imageView)
+        NSLayoutConstraint.activate([
+            imageView.topAnchor.constraint(equalTo: viewer.view.safeAreaLayoutGuide.topAnchor),
+            imageView.bottomAnchor.constraint(equalTo: viewer.view.safeAreaLayoutGuide.bottomAnchor),
+            imageView.leadingAnchor.constraint(equalTo: viewer.view.leadingAnchor),
+            imageView.trailingAnchor.constraint(equalTo: viewer.view.trailingAnchor)
+        ])
+        navigationController?.pushViewController(viewer, animated: true)
+        WhatsAppService.shared.fetchImage(id: id, thumbnail: false) { [weak viewer, weak imageView] data in
+            DispatchQueue.main.async {
+                if let data = data, let image = UIImage(data: data) {
+                    imageView?.image = image
+                } else {
+                    viewer?.title = "Image unavailable"
+                }
+            }
+        }
+    }
+
     private func loadMessages() {
         guard !isLoading else { return }
         isLoading = true
@@ -221,6 +247,7 @@ extension ChatDetailViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: MessageTableViewCell.reuseIdentifier, for: indexPath) as! MessageTableViewCell
         cell.configure(with: messages[indexPath.row])
+        cell.onPhotoTap = { [weak self] id in self?.showPhoto(id: id) }
         return cell
     }
 }
