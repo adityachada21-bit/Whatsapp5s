@@ -34,12 +34,12 @@ replace("""      const id = message.getAttribute('data-id') ||
 
       const outgoing = !!message.querySelector(
         '[data-testid="tail-out"]'
-      );""","""      const id = message.getAttribute('data-id') ||
-        message.getAttribute('data-testid');
+      );""","""      const id = message.getAttribute('data-testid') || message.getAttribute('data-id');
+      const rawId = message.getAttribute('data-id') || message.querySelector('[data-id]')?.getAttribute('data-id');
       const outgoing = !!message.querySelector('[data-testid="tail-out"], [data-icon="tail-out"]');
       const labels = Array.from(message.querySelectorAll('[aria-label]')).map(e=>e.getAttribute('aria-label').trim().toLowerCase());
       const ack = !outgoing ? null : labels.includes('read') ? 3 : labels.includes('delivered') ? 2 : labels.includes('sent') ? 1 : null;""")
-replace("        from_me: outgoing,\n        sender_name: senderName","        from_me: outgoing,\n        ack,\n        sender_name: senderName")
+replace("        from_me: outgoing,\n        sender_name: senderName","        from_me: outgoing,\n        ack,\n        raw_id: rawId,\n        sender_name: senderName")
 replace("  // Click exactly once. Never retry this action automatically.\n  await sendButton.click();\n\n  try {", """  const before = new Set((await cachedMessages(chatId)).map(m=>m.id));
   // Click exactly once. Never retry this action automatically.
   try {
@@ -62,8 +62,8 @@ replace("  return messages.map(message => {", """  let cached = [];
   const used = new Set();
   return messages.map(message => {
     const matches = cached.filter(m => !used.has(m.id) &&
-      (m.id === message.id || message.id.startsWith(m.id+'_') ||
-       (m.body === message.body && m.timestamp && message.timestamp &&
+      (m.id === message.raw_id || (message.raw_id || '').startsWith(m.id+'_') ||
+       (m.type === 'chat' && m.body === message.body && m.timestamp && message.timestamp &&
         Math.floor(m.timestamp/60) === Math.floor(message.timestamp/60))));
     if (matches.length === 1) {
       const model = matches[0];
@@ -71,7 +71,8 @@ replace("  return messages.map(message => {", """  let cached = [];
       message.id = model.id;
       message.from_me = model.from_me;
       message.ack = model.ack;
-    }""")
+    }
+    delete message.raw_id;""")
 replace("  const messageRoute = requestUrl.pathname.match(", """  const refreshRoute = requestUrl.pathname.split('/');
   if (req.method === 'GET' && refreshRoute.length === 6 &&
       refreshRoute.slice(0,4).join('/') === '/api/v1/chats' && refreshRoute[5] === 'refresh') {
@@ -83,6 +84,11 @@ replace("  const messageRoute = requestUrl.pathname.match(", """  const refreshR
     } catch { return sendJson(res,503,{success:false,error:'Message cache unavailable'}); }
   }
   const messageRoute = requestUrl.pathname.match(""")
+# Reserve a separate cache for avatars so history image loading cannot evict them.
+replace("const mediaCache = new Map();", "const avatarCache = new Map();\nconst mediaCache = new Map();")
+replace("      cacheMedia(id,data,data);", """      avatarCache.set(id,{image:data,thumbnail:data});
+      while (avatarCache.size > 300) avatarCache.delete(avatarCache.keys().next().value);""")
+replace("const entry = mediaCache.get(mediaRoute[4]);","const entry = avatarCache.get(mediaRoute[4]) || mediaCache.get(mediaRoute[4]);")
 subprocess.run(["docker","exec","-i","whatsapp-bridge","node","--check","-"],input=s.encode(),check=True,cwd=root)
 backup=p.with_name("server.js.before-m261-"+datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
 shutil.copy2(p,backup)
