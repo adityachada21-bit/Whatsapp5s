@@ -24,4 +24,5 @@ struct SendMessageResponse: Codable {
     let success: Bool
     let messageId: String?
     let status: String?
+    var ack: Int? = nil
 }
