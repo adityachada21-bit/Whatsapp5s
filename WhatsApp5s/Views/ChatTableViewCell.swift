@@ -4,6 +4,24 @@ class ChatTableViewCell: UITableViewCell {
 
     static let reuseIdentifier = "ChatTableViewCell"
 
+    private let avatar = UIImageView()
+    private var avatarTask: URLSessionDataTask?
+    private var avatarKey: String?
+
+    static func placeholder(group: Bool) -> UIImage {
+        let size = CGSize(width: 48, height: 48)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            UIColor(red: 0.86, green: 0.91, blue: 0.89, alpha: 1).setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+            UIColor(red: 0.36, green: 0.51, blue: 0.47, alpha: 1).setFill()
+            let centers: [CGFloat] = group ? [17, 31] : [24]
+            for x in centers {
+                UIBezierPath(ovalIn: CGRect(x: x-6, y: 11, width: 12, height: 12)).fill()
+                UIBezierPath(roundedRect: CGRect(x: x-9, y: 25, width: 18, height: 15), cornerRadius: 7).fill()
+            }
+        }
+    }
+
     // MARK: - Properties
 
     private let titleLabel: UILabel = {
@@ -75,6 +93,9 @@ class ChatTableViewCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+        avatarTask?.cancel()
+        avatarKey = nil
+        avatar.image = nil
         titleLabel.text = nil
         updateUnreadBadge(0)
         pinnedImageView.isHidden = true
@@ -87,7 +108,12 @@ class ChatTableViewCell: UITableViewCell {
         selectionStyle = .none
         backgroundColor = UIColor.white
 
-        let contentStack = UIStackView(arrangedSubviews: [titleLabel, unreadBadgeView])
+        avatar.contentMode = .scaleAspectFill
+        avatar.clipsToBounds = true
+        avatar.layer.cornerRadius = 22
+        avatar.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([avatar.widthAnchor.constraint(equalToConstant: 44), avatar.heightAnchor.constraint(equalToConstant: 44)])
+        let contentStack = UIStackView(arrangedSubviews: [avatar, titleLabel, unreadBadgeView])
         contentStack.axis = .horizontal
         contentStack.alignment = .center
         contentStack.distribution = .fill
@@ -131,6 +157,17 @@ class ChatTableViewCell: UITableViewCell {
     // MARK: - Configuration
 
     func configure(with chat: Chat) {
+        avatarTask?.cancel()
+        avatarKey = chat.avatarId
+        avatar.image = Self.placeholder(group: chat.id.hasSuffix("@g.us"))
+        if let id = chat.avatarId {
+            avatarTask = WhatsAppService.shared.fetchImage(id: id, thumbnail: true) { [weak self] data in
+                DispatchQueue.main.async {
+                    guard let self = self, self.avatarKey == id, let data = data, let image = UIImage(data: data) else { return }
+                    self.avatar.image = image
+                }
+            }
+        }
         titleLabel.text = chat.title
         updateUnreadBadge(chat.unreadCount)
         pinnedImageView.isHidden = !chat.pinned
