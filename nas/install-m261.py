@@ -88,7 +88,7 @@ replace("  const messageRoute = requestUrl.pathname.match(", """  const refreshR
 replace("const mediaCache = new Map();", "const avatarCache = new Map();\nconst mediaCache = new Map();")
 replace("      cacheMedia(id,data,data);", """      avatarCache.set(id,{image:data,thumbnail:data});
       while (avatarCache.size > 300) avatarCache.delete(avatarCache.keys().next().value);""")
-replace("const entry = mediaCache.get(mediaRoute[4]);","const entry = avatarCache.get(mediaRoute[4]) || mediaCache.get(mediaRoute[4]);")
+replace("const entry = mediaCache.get(mediaRoute[1]);","const entry = avatarCache.get(mediaRoute[1]) || mediaCache.get(mediaRoute[1]);")
 subprocess.run(["docker","exec","-i","whatsapp-bridge","node","--check","-"],input=s.encode(),check=True,cwd=root)
 backup=p.with_name("server.js.before-m261-"+datetime.datetime.now().strftime("%Y%m%d-%H%M%S"))
 shutil.copy2(p,backup)
