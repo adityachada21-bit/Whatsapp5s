@@ -34,6 +34,23 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
         label.translatesAutoresizingMaskIntoConstraints = false
         return label
     }()
+    private let photoButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.imageView?.contentMode = .scaleAspectFit
+        button.backgroundColor = UIColor(white: 0.88, alpha: 1)
+        button.clipsToBounds = true
+        return button
+    }()
+    private var photoHeight: NSLayoutConstraint!
+    private var photoTask: URLSessionDataTask?
+    private var representedMedia: String?
+    var onPhotoTap: ((String) -> Void)?
+
+    @objc private func photoTapped() {
+        if let id = representedMedia { onPhotoTap?(id) }
+    }
+
     private var senderHeight: NSLayoutConstraint!
     private var senderSpacing: NSLayoutConstraint!
 
@@ -57,6 +74,8 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
 
         contentView.addSubview(bubbleView)
         bubbleView.addSubview(senderLabel)
+        bubbleView.addSubview(photoButton)
+        photoButton.addTarget(self, action: #selector(photoTapped), for: .touchUpInside)
         bubbleView.addSubview(bodyLabel)
         bodyLabel.delegate = self
         bubbleView.addSubview(timeLabel)
@@ -65,7 +84,8 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
         trailingConstraint = bubbleView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -12)
 
         senderHeight = senderLabel.heightAnchor.constraint(equalToConstant: 0)
-        senderSpacing = bodyLabel.topAnchor.constraint(equalTo: senderLabel.bottomAnchor)
+        senderSpacing = photoButton.topAnchor.constraint(equalTo: senderLabel.bottomAnchor)
+        photoHeight = photoButton.heightAnchor.constraint(equalToConstant: 0)
         NSLayoutConstraint.activate([
             bubbleView.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 5),
             bubbleView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -5),
@@ -74,6 +94,10 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
             senderLabel.leadingAnchor.constraint(equalTo: bodyLabel.leadingAnchor),
             senderLabel.trailingAnchor.constraint(equalTo: bodyLabel.trailingAnchor),
             senderSpacing,
+            photoHeight,
+            photoButton.leadingAnchor.constraint(equalTo: bodyLabel.leadingAnchor),
+            photoButton.trailingAnchor.constraint(equalTo: bodyLabel.trailingAnchor),
+            bodyLabel.topAnchor.constraint(equalTo: photoButton.bottomAnchor),
             bubbleView.widthAnchor.constraint(equalTo: contentView.widthAnchor, multiplier: 0.78),
             bodyLabel.leadingAnchor.constraint(equalTo: bubbleView.leadingAnchor, constant: 11),
             bodyLabel.trailingAnchor.constraint(equalTo: bubbleView.trailingAnchor, constant: -11),
@@ -90,6 +114,10 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+        photoTask?.cancel()
+        representedMedia = nil
+        onPhotoTap = nil
+        photoButton.setImage(nil, for: .normal)
         senderLabel.text = nil
         bodyLabel.text = nil
         timeLabel.text = nil
@@ -106,6 +134,22 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
         senderHeight.isActive = !showSender
         senderSpacing.constant = showSender ? 4 : 0
         bodyLabel.text = message.body
+        photoTask?.cancel()
+        representedMedia = message.mediaId
+        photoButton.setImage(nil, for: .normal)
+        photoButton.setTitle("Open image", for: .normal)
+        photoButton.isHidden = message.mediaId == nil
+        photoHeight.constant = message.mediaId == nil ? 0 : 150
+        if let id = message.mediaId {
+            photoTask = WhatsAppService.shared.fetchImage(id: id, thumbnail: true) { [weak self] data in
+                DispatchQueue.main.async {
+                    guard let self = self, self.representedMedia == id,
+                          let data = data, let image = UIImage(data: data) else { return }
+                    self.photoButton.setTitle(nil, for: .normal)
+                    self.photoButton.setImage(image.withRenderingMode(.alwaysOriginal), for: .normal)
+                }
+            }
+        }
 
         if let timestamp = message.timestamp {
             let date = Date(timeIntervalSince1970: timestamp)
