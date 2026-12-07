@@ -6,4 +6,5 @@ struct Message: Codable, Identifiable, Equatable {
     let timestamp: TimeInterval?
     let fromMe: Bool
     let senderName: String?
+    let mediaId: String?
 }
