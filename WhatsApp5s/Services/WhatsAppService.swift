@@ -163,6 +163,31 @@ class WhatsAppService {
         }.resume()
     }
 
+    @discardableResult
+    func fetchImage(id: String, thumbnail: Bool, completion: @escaping (Data?) -> Void) -> URLSessionDataTask? {
+        guard id.count == 64, id.range(of: "^[a-f0-9]{64}$", options: .regularExpression) != nil,
+              let token = try? keychainService.retrieveToken() else {
+            completion(nil)
+            return nil
+        }
+        let url = baseURL.appendingPathComponent("api/v1/media").appendingPathComponent(id).appendingPathComponent(thumbnail ? "thumbnail" : "image")
+        var request = URLRequest(url: url)
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.timeoutInterval = 20
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        let task = session.dataTask(with: request) { data, response, error in
+            guard error == nil, let http = response as? HTTPURLResponse,
+                  http.statusCode == 200, http.mimeType == "image/jpeg",
+                  let data = data, data.count <= 4_000_000 else {
+                completion(nil)
+                return
+            }
+            completion(data)
+        }
+        task.resume()
+        return task
+    }
+
     // MARK: - Private Helpers
 
     private func buildURL(path: String) -> URL {
