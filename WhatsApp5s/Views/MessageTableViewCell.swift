@@ -160,6 +160,20 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
             timeLabel.text = nil
         }
 
+        timeLabel.textColor = .darkGray
+        if message.fromMe, let ack = message.ack {
+            let symbol: String
+            switch ack {
+            case 0: symbol = "◷"
+            case 1: symbol = "✓"
+            case 2, 3, 4: symbol = "✓✓"
+            case -1: symbol = "!"
+            default: symbol = ""
+            }
+            let value = NSMutableAttributedString(string: (timeLabel.text ?? "") + "  ")
+            value.append(NSAttributedString(string: symbol, attributes: [.foregroundColor: ack >= 3 ? UIColor(red: 0.13, green: 0.59, blue: 0.95, alpha: 1) : (ack == -1 ? UIColor.red : UIColor.darkGray)]))
+            timeLabel.attributedText = value
+        }
         if message.fromMe {
             bubbleView.backgroundColor = UIColor(red: 0.83, green: 0.94, blue: 0.84, alpha: 1)
             trailingConstraint.isActive = true
