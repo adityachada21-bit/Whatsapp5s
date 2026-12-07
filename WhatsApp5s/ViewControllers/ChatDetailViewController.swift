@@ -17,6 +17,7 @@ class ChatDetailViewController: UIViewController {
     private var isPolling = false
     private var pending: [Message] = []
     private var cacheSeen: Set<String>?
+    private var pollGeneration = 0
     private var visibleChat = false
 
     override func viewDidAppear(_ animated: Bool) {
@@ -35,17 +36,18 @@ class ChatDetailViewController: UIViewController {
     }
 
     private func sameID(_ a: String, _ b: String) -> Bool {
-        return a == b || a.hasPrefix(b + "_") || b.hasPrefix(a + "_")
+        return a == b
     }
 
     private func pollMessages() {
         guard visibleChat, !isLoading, !isSending, !isPolling else { return }
         isPolling = true
+        let generation = pollGeneration
         WhatsAppService.shared.refreshMessages(for: chat.id) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.isPolling = false
-                guard self.visibleChat, !self.isLoading, !self.isSending,
+                guard generation == self.pollGeneration, self.visibleChat, !self.isLoading, !self.isSending,
                       case .success(let incoming) = result else { return }
                 let old = self.messages
                 let seen = self.cacheSeen
@@ -54,7 +56,7 @@ class ChatDetailViewController: UIViewController {
                     if let i = self.messages.firstIndex(where: { self.sameID($0.id, item.id) }) {
                         self.messages[i].ack = item.ack ?? self.messages[i].ack
                     } else if seen != nil, !seen!.contains(item.id), !item.body.isEmpty,
-                              !self.pending.contains(where: { $0.body == item.body && item.fromMe }) {
+                              !self.pending.contains(where: { $0.ack == -1 && $0.body == item.body && item.fromMe }) {
                         self.messages.append(item)
                     }
                 }
@@ -229,6 +231,7 @@ class ChatDetailViewController: UIViewController {
         let text = (messageField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isSending, !isLoading else { return }
 
+        pollGeneration += 1
         isSending = true
         sendButton.isEnabled = false
         messageField.isEnabled = false
@@ -250,7 +253,7 @@ class ChatDetailViewController: UIViewController {
                 switch result {
                 case .success(let response) where response.success:
                     if let id = response.messageId, let i = self.messages.firstIndex(where: { $0.id == requestID }) {
-                        let confirmed = Message(id: id, body: text, timestamp: local.timestamp, fromMe: true, senderName: nil, mediaId: nil, ack: response.ack)
+                        let confirmed = Message(id: id, body: text, timestamp: local.timestamp, fromMe: true, senderName: nil, mediaId: nil, ack: response.ack ?? 0)
                         self.messages[i] = confirmed
                         self.pending.removeAll { $0.id == requestID }
                         self.pending.append(confirmed)
@@ -285,6 +288,7 @@ class ChatDetailViewController: UIViewController {
 
     private func loadMessages() {
         guard !isLoading, !isSending else { refreshControl.endRefreshing(); return }
+        pollGeneration += 1
         isLoading = true
         if messages.isEmpty {
             stateLabel.text = "Loading messages..."
@@ -299,8 +303,12 @@ class ChatDetailViewController: UIViewController {
 
                 switch result {
                 case .success(let fetchedMessages):
-                    self.pending.removeAll { local in fetchedMessages.contains { self.sameID($0.id, local.id) } }
-                    self.messages = fetchedMessages + self.pending
+                    // Full history is authoritative. Confirmed optimistic rows are not
+                    // appended again, even if a legacy DOM ID could not be resolved.
+                    self.pending.removeAll { $0.ack != -1 }
+                    var ids = Set<String>()
+                    self.messages = (fetchedMessages + self.pending).filter { ids.insert($0.id).inserted }
+                    self.cacheSeen = nil
                     self.pollMessages()
                     self.tableView.reloadData()
                     if !self.isSending {
