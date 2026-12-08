@@ -2,7 +2,9 @@ from pathlib import Path
 import datetime, shutil, subprocess
 p=Path.home()/"whatsapp-bridge/backend/server.js"
 s=p.read_text()
-a='  await page.locator(`#pane-side [data-testid="${clicked}"] > [role="gridcell"][tabindex="0"]`).click();'
+a='''  await page.locator(
+    `#pane-side [data-testid="${clicked}"] > [role="gridcell"][tabindex="0"]`
+  ).click();'''
 b="""  const selectedById = await page.evaluate(id => {
     const matches = [];
     for (const row of document.querySelectorAll('#pane-side [data-testid^="list-item-"]')) {
