@@ -175,7 +175,6 @@ class ChatDetailViewController: UIViewController {
 
         isSending = true
         sendButton.isEnabled = false
-        messageField.isEnabled = false
         stateLabel.text = "Sending..."
         stateLabel.isHidden = false
 
@@ -186,18 +185,18 @@ class ChatDetailViewController: UIViewController {
         unconfirmedText = nil
         messages.append(Message(id: localID, body: text, timestamp: Date().timeIntervalSince1970, fromMe: true, senderName: nil, mediaId: nil))
         messageField.text = ""
-        stateLabel.isHidden = true
+        stateLabel.isHidden = false
         tableView.reloadData()
         tableView.scrollToRow(at: IndexPath(row: messages.count - 1, section: 0), at: .bottom, animated: false)
         WhatsAppService.shared.sendMessage(to: chat.id, text: text, clientMessageID: requestID) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.isSending = false
-                self.messageField.isEnabled = true
 
                 switch result {
                 case .success(let response) where response.success:
                     self.confirmedID = response.messageId
+                    self.stateLabel.text = "Refreshing conversation..."
                     self.loadMessages()
                 default:
                     self.unconfirmedText = text
