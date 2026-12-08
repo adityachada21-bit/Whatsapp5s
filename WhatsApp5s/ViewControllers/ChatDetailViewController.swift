@@ -11,6 +11,9 @@ class ChatDetailViewController: UIViewController {
     private let messageField = UITextField()
     private let sendButton = UIButton(type: .system)
     private var composerBottomConstraint: NSLayoutConstraint!
+    private var liveTimer: Timer?
+    private var liveRequest = false
+    private var historyGeneration = 0
     private var isLoading = false
     private var isSending = false
     private var optimisticID: String?
@@ -60,7 +63,51 @@ class ChatDetailViewController: UIViewController {
         loadMessages()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        liveTimer?.invalidate()
+        liveTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.pollHistory() }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        liveTimer?.invalidate()
+        liveTimer = nil
+        historyGeneration += 1
+    }
+
+    private func pollHistory() {
+        guard UIApplication.shared.applicationState == .active, view.window != nil,
+              presentedViewController == nil, !isLoading, !isSending, !liveRequest,
+              optimisticID == nil, !messages.isEmpty, !tableView.isDragging, !tableView.isDecelerating else { return }
+        liveRequest = true
+        let generation = historyGeneration
+        WhatsAppService.shared.fetchMessages(for: chat.id) { [weak self] result in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.liveRequest = false
+                guard generation == self.historyGeneration, self.liveTimer != nil,
+                      UIApplication.shared.applicationState == .active,
+                      !self.isLoading, !self.isSending, self.optimisticID == nil,
+                      !self.tableView.isDragging, !self.tableView.isDecelerating,
+                      case .success(let fetched) = result,
+                      let last = self.messages.last,
+                      let anchor = fetched.lastIndex(where: { $0.id == last.id }) else { return }
+                var seen = Set(self.messages.map { $0.id })
+                let additions = fetched.dropFirst(anchor + 1).filter { seen.insert($0.id).inserted }
+                guard !additions.isEmpty else { return }
+                let table = self.tableView!
+                let nearBottom = table.contentSize.height - table.contentOffset.y - table.bounds.height < 100
+                let start = self.messages.count
+                self.messages.append(contentsOf: additions)
+                table.insertRows(at: (start..<self.messages.count).map { IndexPath(row: $0, section: 0) }, with: .none)
+                if nearBottom { table.scrollToRow(at: IndexPath(row: self.messages.count - 1, section: 0), at: .bottom, animated: false) }
+            }
+        }
+    }
+
     deinit {
+        liveTimer?.invalidate()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -173,6 +220,7 @@ class ChatDetailViewController: UIViewController {
         let text = (messageField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, !isSending, !isLoading, optimisticID == nil else { return }
 
+        historyGeneration += 1
         isSending = true
         sendButton.isEnabled = false
         stateLabel.text = "Sending..."
@@ -218,6 +266,7 @@ class ChatDetailViewController: UIViewController {
             refreshControl.endRefreshing()
             return
         }
+        historyGeneration += 1
         isLoading = true
         sendButton.isEnabled = false
         if messages.isEmpty {
