@@ -5,7 +5,9 @@ p = Path.home() / "whatsapp-bridge/backend/server.js"
 s = p.read_text()
 if hashlib.sha256(p.read_bytes()).hexdigest() != "400101e37abfbc61ce24ccd505360d2dc8c40e556ee8bf76c2fec6b8cd11edfd":
     raise SystemExit("Restore exact M2.5 before applying this patch")
-old = """const outgoing = !!message.querySelector('[data-testid="tail-out"]');"""
+old = """const outgoing = !!message.querySelector(
+        '[data-testid="tail-out"]'
+      );"""
 new = """let outgoing = !!message.querySelector('[data-testid="tail-out"]');
       try {
         const models = window.require('WAWebMsgCollection').MsgCollection._models;
