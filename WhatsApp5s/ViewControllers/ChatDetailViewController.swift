@@ -119,10 +119,18 @@ class ChatDetailViewController: UIViewController {
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 64
         tableView.dataSource = self
+        tableView.keyboardDismissMode = .interactive
+        let dismissKeyboard = UITapGestureRecognizer(target: self, action: #selector(dismissConversationKeyboard))
+        dismissKeyboard.cancelsTouchesInView = false
+        tableView.addGestureRecognizer(dismissKeyboard)
         tableView.register(MessageTableViewCell.self, forCellReuseIdentifier: MessageTableViewCell.reuseIdentifier)
         tableView.refreshControl = refreshControl
         refreshControl.addTarget(self, action: #selector(refreshMessages), for: .valueChanged)
         view.addSubview(tableView)
+    }
+
+    @objc private func dismissConversationKeyboard() {
+        messageField.resignFirstResponder()
     }
 
     private func setupComposer() {
