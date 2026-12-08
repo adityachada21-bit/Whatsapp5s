@@ -93,6 +93,16 @@ class ChatDetailViewController: UIViewController {
                       case .success(let fetched) = result,
                       let last = self.messages.last,
                       let anchor = fetched.lastIndex(where: { $0.id == last.id }) else { return }
+                var acknowledgements: [String: Int] = [:]
+                for message in fetched where message.fromMe {
+                    if let ack = message.ack { acknowledgements[message.id] = ack }
+                }
+                for index in self.messages.indices where self.messages[index].fromMe {
+                    if let ack = acknowledgements[self.messages[index].id], self.messages[index].ack != ack {
+                        self.messages[index].ack = ack
+                        (self.tableView.cellForRow(at: IndexPath(row: index, section: 0)) as? MessageTableViewCell)?.updateStatus(with: self.messages[index])
+                    }
+                }
                 var seen = Set(self.messages.map { $0.id })
                 let additions = fetched.dropFirst(anchor + 1).filter { seen.insert($0.id).inserted }
                 guard !additions.isEmpty else { return }
@@ -239,7 +249,7 @@ class ChatDetailViewController: UIViewController {
         optimisticID = localID
         confirmedID = nil
         unconfirmedText = nil
-        messages.append(Message(id: localID, body: text, timestamp: Date().timeIntervalSince1970, fromMe: true, senderName: nil, mediaId: nil))
+        messages.append(Message(id: localID, body: text, timestamp: Date().timeIntervalSince1970, fromMe: true, senderName: nil, mediaId: nil, ack: 0))
         messageField.text = ""
         stateLabel.isHidden = false
         tableView.reloadData()
@@ -255,6 +265,10 @@ class ChatDetailViewController: UIViewController {
                     self.stateLabel.text = "Refreshing conversation..."
                     self.loadMessages()
                 default:
+                    if let index = self.messages.firstIndex(where: { $0.id == localID }) {
+                        self.messages[index].ack = -2
+                        (self.tableView.cellForRow(at: IndexPath(row: index, section: 0)) as? MessageTableViewCell)?.updateStatus(with: self.messages[index])
+                    }
                     self.unconfirmedText = text
                     self.stateLabel.text = "Send not confirmed. Pull to refresh before sending again."
                     self.stateLabel.isHidden = false
