@@ -151,6 +151,18 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
             }
         }
 
+        updateStatus(with: message)
+
+        if message.fromMe {
+            bubbleView.backgroundColor = UIColor(red: 0.83, green: 0.94, blue: 0.84, alpha: 1)
+            trailingConstraint.isActive = true
+        } else {
+            bubbleView.backgroundColor = UIColor(white: 0.94, alpha: 1)
+            leadingConstraint.isActive = true
+        }
+    }
+
+    func updateStatus(with message: Message) {
         if let timestamp = message.timestamp {
             let date = Date(timeIntervalSince1970: timestamp)
             let formatter = DateFormatter()
@@ -160,13 +172,24 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
             timeLabel.text = nil
         }
 
+        let time = timeLabel.text ?? ""
+        let status: String
+        var color = UIColor.darkGray
         if message.fromMe {
-            bubbleView.backgroundColor = UIColor(red: 0.83, green: 0.94, blue: 0.84, alpha: 1)
-            trailingConstraint.isActive = true
-        } else {
-            bubbleView.backgroundColor = UIColor(white: 0.94, alpha: 1)
-            leadingConstraint.isActive = true
+            switch message.ack {
+            case -2?, -1?: status = "⚠"; color = .red
+            case 0?: status = "◷"
+            case 1?: status = "✓"
+            case 2?: status = "✓✓"
+            case 3?, 4?: status = "✓✓"; color = UIColor(red: 0.1, green: 0.55, blue: 0.85, alpha: 1)
+            default: status = ""
+            }
+        } else { status = "" }
+        let result = NSMutableAttributedString(string: time, attributes: [.foregroundColor: UIColor.darkGray])
+        if !status.isEmpty {
+            result.append(NSAttributedString(string: "  " + status, attributes: [.foregroundColor: color]))
         }
+        timeLabel.attributedText = result
     }
     func textView(_ textView: UITextView, shouldInteractWith URL: URL, in characterRange: NSRange, interaction: UITextItemInteraction) -> Bool {
         guard let scheme = URL.scheme?.lowercased(), ["http", "https"].contains(scheme) else { return false }
