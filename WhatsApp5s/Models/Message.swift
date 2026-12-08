@@ -7,4 +7,5 @@ struct Message: Codable, Identifiable, Equatable {
     let fromMe: Bool
     let senderName: String?
     let mediaId: String?
+    var ack: Int? = nil
 }
