@@ -176,12 +176,12 @@ class MessageTableViewCell: UITableViewCell, UITextViewDelegate {
         let status: String
         var color = UIColor.darkGray
         if message.fromMe {
-            switch message.ack {
-            case -2?, -1?: status = "⚠"; color = .red
-            case 0?: status = "◷"
-            case 1?: status = "✓"
-            case 2?: status = "✓✓"
-            case 3?, 4?: status = "✓✓"; color = UIColor(red: 0.1, green: 0.55, blue: 0.85, alpha: 1)
+            switch message.ack ?? Int.min {
+            case -2, -1: status = "⚠"; color = .red
+            case 0: status = "◷"
+            case 1: status = "✓"
+            case 2: status = "✓✓"
+            case 3, 4: status = "✓✓"; color = UIColor(red: 0.1, green: 0.55, blue: 0.85, alpha: 1)
             default: status = ""
             }
         } else { status = "" }
