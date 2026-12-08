@@ -13,6 +13,9 @@ class ChatDetailViewController: UIViewController {
     private var composerBottomConstraint: NSLayoutConstraint!
     private var isLoading = false
     private var isSending = false
+    private var optimisticID: String?
+    private var confirmedID: String?
+    private var unconfirmedText: String?
 
     init(chat: Chat) {
         self.chat = chat
@@ -168,7 +171,7 @@ class ChatDetailViewController: UIViewController {
 
     private func sendCurrentMessage() {
         let text = (messageField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !isSending else { return }
+        guard !text.isEmpty, !isSending, !isLoading, optimisticID == nil else { return }
 
         isSending = true
         sendButton.isEnabled = false
@@ -177,23 +180,28 @@ class ChatDetailViewController: UIViewController {
         stateLabel.isHidden = false
 
         let requestID = UUID().uuidString
+        let localID = "local-" + requestID
+        optimisticID = localID
+        confirmedID = nil
+        unconfirmedText = nil
+        messages.append(Message(id: localID, body: text, timestamp: Date().timeIntervalSince1970, fromMe: true, senderName: nil, mediaId: nil))
+        messageField.text = ""
+        stateLabel.isHidden = true
+        tableView.reloadData()
+        tableView.scrollToRow(at: IndexPath(row: messages.count - 1, section: 0), at: .bottom, animated: false)
         WhatsAppService.shared.sendMessage(to: chat.id, text: text, clientMessageID: requestID) { [weak self] result in
             DispatchQueue.main.async {
                 guard let self = self else { return }
                 self.isSending = false
-                self.sendButton.isEnabled = true
                 self.messageField.isEnabled = true
 
                 switch result {
                 case .success(let response) where response.success:
-                    self.messageField.text = ""
-                    self.stateLabel.isHidden = true
+                    self.confirmedID = response.messageId
                     self.loadMessages()
-                case .success:
-                    self.stateLabel.text = "The server did not confirm the message. Refresh to check before trying again."
-                    self.stateLabel.isHidden = false
-                case .failure(let error):
-                    self.stateLabel.text = "Send status could not be confirmed. Refresh the chat before trying again.\n\(error.localizedDescription)"
+                default:
+                    self.unconfirmedText = text
+                    self.stateLabel.text = "Send not confirmed. Pull to refresh before sending again."
                     self.stateLabel.isHidden = false
                 }
             }
@@ -207,8 +215,12 @@ class ChatDetailViewController: UIViewController {
     }
 
     private func loadMessages() {
-        guard !isLoading else { return }
+        guard !isLoading, !isSending else {
+            refreshControl.endRefreshing()
+            return
+        }
         isLoading = true
+        sendButton.isEnabled = false
         if messages.isEmpty {
             stateLabel.text = "Loading messages..."
             stateLabel.isHidden = false
@@ -222,9 +234,19 @@ class ChatDetailViewController: UIViewController {
 
                 switch result {
                 case .success(let fetchedMessages):
+                    // History is authoritative: never merge temporary bubbles by text.
+                    let missingConfirmation = self.confirmedID.map { id in !fetchedMessages.contains { $0.id == id } } ?? false
+                    let wasUnconfirmed = self.unconfirmedText != nil
                     self.messages = fetchedMessages
+                    self.optimisticID = nil
+                    self.confirmedID = nil
+                    self.unconfirmedText = nil
+                    self.sendButton.isEnabled = true
                     self.tableView.reloadData()
-                    if !self.isSending {
+                    if wasUnconfirmed || missingConfirmation {
+                        self.stateLabel.text = "Check the refreshed conversation before resending."
+                        self.stateLabel.isHidden = false
+                    } else {
                         self.stateLabel.text = fetchedMessages.isEmpty ? "No messages found in this chat." : nil
                         self.stateLabel.isHidden = !fetchedMessages.isEmpty
                     }
@@ -232,6 +254,7 @@ class ChatDetailViewController: UIViewController {
                         self.tableView.scrollToRow(at: IndexPath(row: fetchedMessages.count - 1, section: 0), at: .bottom, animated: false)
                     }
                 case .failure(let error):
+                    self.sendButton.isEnabled = self.optimisticID == nil
                     self.stateLabel.text = "Couldn't load messages.\n\(error.localizedDescription)\nPull down to retry."
                     self.stateLabel.isHidden = false
                 }
